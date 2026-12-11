@@ -74,10 +74,10 @@ if h.count(result_start)!=1 or h.count(previous_comparison)!=1:
     raise ValueError('Could not find the shared result comparison insertion points')
 h=h.replace(result_start,research_comparison+'\n'+result_start,1)
 h=h.replace(previous_comparison,score_comparison,1)
-css_file='assets/habit-comparison.css'
-css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
-h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
-for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js'):
+for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css'):
+    css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
+    h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
+for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/evidence-disclosure.js'):
     js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
 for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)

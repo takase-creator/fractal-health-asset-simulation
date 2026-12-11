@@ -1,0 +1,14 @@
+.evidence-catalog .evidence-main-fold > summary,
+.evidence-catalog .evidence-topic-fold > summary {
+  padding-block: 10px;
+}
+
+.evidence-catalog .evidence-main-fold > summary > h2,
+.evidence-catalog .evidence-topic-fold > summary > h3 {
+  display: inline;
+  margin: 0;
+}
+
+.evidence-topic-fold {
+  border-bottom: 1px solid #c7dbd5;
+}

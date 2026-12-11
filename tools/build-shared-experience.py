@@ -13,6 +13,7 @@ for src in (source/'assets').rglob('*'):
 # The reference company stays in its own directory; common assets have no company name.
 p=root/'assets/message-first.js';s=p.read_text()
 s=s.replace('株式会社ニップン様｜操作確認用','BODY PALETTE｜共通体験ページ').replace('公開期間は未設定です。アンケートの回答は送信・保存されません。','このページでは回答を送信・保存しません。回答の保存には、企業から案内された専用URLをご利用ください。')
+s=s.replace('健診値・生活習慣・試算条件を入力し、グラフと結果を確認します。','分かる健診結果を入力します。健康資産の試算には年収を使います。')
 p.write_text(s)
 h=(source/'index.html').read_text()
 h=h.replace('ニップン様｜健康資産・健康年数シミュレーション | BODY PALETTE','健康資産・健康年数シミュレーション | BODY PALETTE')
@@ -74,11 +75,11 @@ if h.count(result_start)!=1 or h.count(previous_comparison)!=1:
 h=h.replace(result_start,research_comparison+'\n'+result_start,1)
 h=h.replace(previous_comparison,score_comparison,1)
 css_file='assets/habit-comparison.css'
-js_file='assets/habit-comparison.js'
 css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
-js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
 h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
-h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
+for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js'):
+    js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
+    h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
 for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)
 # Keep the previous standalone download usable without relative CSS, JS or images.
 public='https://takase-creator.github.io/fractal-health-asset-simulation/'

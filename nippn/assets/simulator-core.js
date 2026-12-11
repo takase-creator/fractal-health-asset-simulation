@@ -36,6 +36,12 @@ const RULES={
   hba1c:{min:3,max:15},ldl:{min:30,max:400},hdl:{min:15,max:150},tg:{min:20,max:1500},
   ast:{min:5,max:1000},alt:{min:5,max:1000},ggt:{min:5,max:2000}
 };
+const FINANCIAL_FIELDS=[
+  'currentCostAssumption','changedCostAssumption','exerciseCostAssumption',
+  'incomeLossAssumption','changedLossAssumption','savingAssumption',
+  'retireAssumption','pensionAssumption','livingAssumption','returnAssumption'
+];
+const OTHER_VALIDATED_FIELDS=['income','assets','medicalShare',...FINANCIAL_FIELDS];
 
 function n(id){const v=document.getElementById(id)?.value;return(v===''||v==null)?null:Number(v);}
 
@@ -65,7 +71,7 @@ Object.keys(RULES).forEach(id=>{
 updatePrecisionMeter();
 function validateAll(){
  let ok=true;Object.keys(RULES).forEach(id=>{if(!validateField(id))ok=false;});
- ['income','assets','medicalShare','incomeLossAssumption'].forEach(id=>{const el=document.getElementById(id);if(!el)return;const bad=!el.checkValidity();if(bad){const details=el.closest('details');if(details)details.open=true;}el.classList.toggle('err',bad);el.setAttribute('aria-invalid',String(bad));if(bad){el.reportValidity();ok=false;}});
+ OTHER_VALIDATED_FIELDS.forEach(id=>{const el=document.getElementById(id);if(!el)return;const bad=!el.checkValidity();if(bad){const details=el.closest('details');if(details)details.open=true;}el.classList.toggle('err',bad);el.setAttribute('aria-invalid',String(bad));if(bad){el.reportValidity();ok=false;}});
  return ok;
 }
 
@@ -139,6 +145,13 @@ function ssSet(k,v){ k=(window.BP_STORAGE_NAMESPACE||'')+k; try{ if(_fwSS){ _fwS
 function lsGet(k){ k=(window.BP_STORAGE_NAMESPACE||'')+k; try{ if(_fwLS) return _fwLS.getItem(k); }catch(e){} return (('l:'+k) in _fwMem)? _fwMem['l:'+k] : null; }
 function lsSet(k,v){ k=(window.BP_STORAGE_NAMESPACE||'')+k; try{ if(_fwLS){ _fwLS.setItem(k,v); return; } }catch(e){} _fwMem['l:'+k]=v; }
 
+const MAX_SCENARIO_WEIGHT_LOSS_KG=15;
+const MAX_SCENARIO_WEIGHT_LOSS_FRACTION=0.30;
+
+function scenarioWeight(weight,lossKg=0){
+  return weight===null?null:weight-Math.min(lossKg,weight*MAX_SCENARIO_WEIGHT_LOSS_FRACTION);
+}
+
 function computeRisk(overrides){
   overrides=overrides||{};
   const gender=document.getElementById('gender').value;
@@ -146,8 +159,8 @@ function computeRisk(overrides){
   const habit=overrides.habit||document.getElementById('habit').value;
   const h=n('height');
   const wRaw=n('weight');
-  // 減量目標(kg)：安全のため現体重の70%を下限にクランプ
-  const w=(wRaw&&overrides.weightLossKg)?Math.max(wRaw-overrides.weightLossKg,wRaw*0.7):wRaw;
+  const w=scenarioWeight(wRaw,overrides.weightLossKg);
+  const baselineBmi=(h&&wRaw)?wRaw/Math.pow(h/100,2):null;
   const bmi=(h&&w)?w/Math.pow(h/100,2):null;
   const waist=n('waist'),sbp=n('sbp');
   const glucose=n('glucose'),hba1c=n('hba1c');
@@ -164,12 +177,11 @@ function computeRisk(overrides){
   const smkB=smoking==='current'?15*smokeFrac:smoking==='past'?7:0; // 血圧・心血管への喫煙加算
   const smkL=smoking==='current'?10*smokeFrac:smoking==='past'?4:0; // 脂質・動脈硬化への喫煙加算
   const ab=Math.max(0,(age-30)*0.9);const sa=gender==='male'?3:0;
-  // BMI加算：通常は従来通りbmi>=25で満点（現在のリスク判定・警告基準は変えない）。
-  // ただし減量シミュレーション（体重スライダー）使用時だけは22〜35を連続的に滑らかに補間し、
-  // 「体重を少し減らしても数値が動かない」崖を無くして減量効果を連続的に反映する。
+  // 変更後は、現在の条件で加算されているBMIの点数だけを減らす。
+  const baselineBmiPoints=baselineBmi>=25?1:0;
   const bmiRamp=overrides.weightLossKg
-    ? (bmi?Math.max(0,Math.min(1,(bmi-22)/13)):0)
-    : (bmi&&bmi>=25?1:0);
+    ? Math.min(baselineBmiPoints,Math.max(0,(bmi-22)/13))
+    : baselineBmiPoints;
 
   // 糖代謝
   let G=ab+sa+hp;
@@ -733,12 +745,12 @@ function queueSimulationUpdate(){
 }
 function updateAll(){
  if(simulationUpdateFrame){cancelAnimationFrame(simulationUpdateFrame);simulationUpdateFrame=0;}
- const validationIds=[...Object.keys(RULES),'income','assets','medicalShare','incomeLossAssumption'];
+ const validationIds=[...Object.keys(RULES),...OTHER_VALIDATED_FIELDS];
  const invalidInputs=validationIds.map(id=>document.getElementById(id)).filter(el=>el&&!el.checkValidity());
  const inputWarning=document.getElementById('simulationInputError');
  if(inputWarning){inputWarning.hidden=invalidInputs.length===0;inputWarning.textContent=invalidInputs.length?'入力範囲・数値・単位を確認してください。修正が終わるまで、結果は再計算されません。':'';}
- if(invalidInputs.length)return;
-  if(!validateAll())return;
+ if(invalidInputs.length)return false;
+  if(!validateAll())return false;
   const s=computeRisk();
   const trend=computeTrend(s);
   const sim=simulate(s);
@@ -782,15 +794,22 @@ function updateAll(){
   else{exNote.textContent='';}
 
   const canSimulateWeight=s.bmi!==null;
+  const currentWeight=n('weight');
+  const maxWeightLoss=canSimulateWeight?Math.min(MAX_SCENARIO_WEIGHT_LOSS_KG,Math.floor(currentWeight*MAX_SCENARIO_WEIGHT_LOSS_FRACTION)):0;
   weightRow.classList.toggle('done',!canSimulateWeight);
   wlEl.disabled=!canSimulateWeight;
-  document.getElementById('impWeightVal').textContent=(Number(wlEl.value)>0?`-${wlEl.value}kg`:'0kg');
+  wlEl.max=String(maxWeightLoss);
+  const weightLossKg=Math.min(Number(wlEl.value),maxWeightLoss);
+  wlEl.value=String(weightLossKg);
+  document.getElementById('impWeightVal').textContent=weightLossKg?`-${weightLossKg}kg`:'0kg';
+  document.getElementById('impWeightMinus').disabled=weightLossKg===0;
+  document.getElementById('impWeightPlus').disabled=weightLossKg===maxWeightLoss;
   if(!canSimulateWeight){
-    wlEl.value=0;
-    document.getElementById('impWeightVal').textContent='0kg';
     weightNote.textContent='減量した条件で比べるには、身長と体重を入力してください。';
   } else {
-    weightNote.textContent=`現在の体重${n('weight')}kg → ${(n('weight')-Number(wlEl.value))}kg（目安の試算値。腹囲の変化は考慮していません）`;
+    const targetWeight=Math.round(scenarioWeight(currentWeight,weightLossKg)*10)/10;
+    const limit=maxWeightLoss<MAX_SCENARIO_WEIGHT_LOSS_KG?`。選べる減量幅は最大${maxWeightLoss}kg`:'';
+    weightNote.textContent=`現在の体重${currentWeight}kg → ${targetWeight}kg（目安の試算値。腹囲の変化は考慮していません${limit}）`;
   }
 
   document.getElementById('improveBox').style.display=''; // Keep STEP 3 visible even when all available changes are already satisfied.
@@ -798,7 +817,7 @@ function updateAll(){
   const overrides={};
   if(quitEl.checked&&!alreadyNonSmoker)overrides.smoking='never';
   if(exEl.checked&&!alreadyActive)overrides.exerciseHoursPerWeek=1.5;
-  if(canSimulateWeight&&Number(wlEl.value)>0)overrides.weightLossKg=Number(wlEl.value);
+  if(weightLossKg>0)overrides.weightLossKg=weightLossKg;
   const hasImprovement=Object.keys(overrides).length>0;
   const altState=hasImprovement?computeRisk(overrides):null;
   // 選んだ出口に応じ、改善結果の見出しと主指標を切り替える
@@ -940,7 +959,7 @@ function updateAll(){
     scNum.textContent='ほとんど差なし';
     scSub.innerHTML='このモデルで差が小さくても、健康上の問題がないとは限りません。生活習慣による違いは、条件を変えて確認してください。';
   }
-
+  return true;
 }
 
 // ═══════════════════════════════════════════════════
@@ -1153,7 +1172,10 @@ function runSimulation() {
    try{
     document.body.classList.remove('pre-run');   // 先に表示して幅を確定→グラフ等を正しいサイズで描画（押した瞬間に結果）
     window.dispatchEvent(new Event('scroll'));
-    updateAll();
+    if(updateAll()===false){
+      if(wasPreRun)document.body.classList.add('pre-run');
+      return;
+    }
     // No survey or medical-data transmission is performed by the calculator.
     btn.disabled = false;
     btn.textContent = 'もう一度シミュレーションする';
@@ -1228,7 +1250,7 @@ document.getElementById('impWeightLoss').addEventListener('change',()=>{
   const sl=document.getElementById('impWeightLoss');
   function step(d){
     if(!sl) return;
-    const v=Math.max(0, Math.min(15, (parseInt(sl.value,10)||0)+d));
+    const v=Math.max(0, Math.min(Number(sl.max), (parseInt(sl.value,10)||0)+d));
     sl.value=String(v);
     updateAll();
     fwTrack('improve_weight_btn',{kg:v});

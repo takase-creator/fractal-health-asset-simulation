@@ -64,11 +64,16 @@
   const value=$('raFmDV');if(value&&!value.textContent.startsWith('−')&&!/^0(?:年|万円)/.test(value.textContent))value.textContent='−'+value.textContent;
   return out;
  };
- function render(){
+ function render(valid=true){
   clarifyClinicalBanner();
   const recovered=context.classList.contains('is-stale');
-  const validationIds=['height','weight','waist','sbp','dbp','ldl','hdl','tg','glucose','hba1c','ast','alt','ggt','income','assets','medicalShare','incomeLossAssumption'];
-  if(validationIds.some(id=>$(id)&&!$(id).checkValidity())){context.classList.add('is-stale');running.textContent='入力内容を修正してください。結果と入力条件の一覧は、直前の有効な条件のままです。';return;}
+  if(!valid){
+   context.classList.add('is-stale');
+   running.textContent=document.body.classList.contains('pre-run')
+    ?'入力内容を修正してください。'
+    :'入力内容を修正してください。表示中の結果は直前の有効な条件のものです。';
+   return;
+  }
   context.classList.remove('is-stale');
   roiMetrics.dataset.single=String(sessionMetric.hidden);
   // Presentation follows the existing label; scoring and thresholds are unchanged.
@@ -101,7 +106,7 @@
  $('demoFillBtn')?.addEventListener('click',()=>{$('sampleDataNote').hidden=false;});
  $('resetFormBtn').addEventListener('click',()=>{$('sampleDataNote').hidden=true;pairWarning.hidden=true;});
  const update=window.updateAll;
- window.updateAll=function(...args){if(showPairWarning()){context.classList.add('is-stale');return;}const out=update.apply(this,args);render();return out;};
+ window.updateAll=function(...args){if(showPairWarning()){context.classList.add('is-stale');return false;}const out=update.apply(this,args);render(out!==false);return out;};
  // Preserve focus and expose the existing error rather than silently failing.
  const err=$('simulationInputError');if(err){err.setAttribute('role','alert');err.setAttribute('tabindex','-1');}
  $('runBtn').addEventListener('click',()=>{requestAnimationFrame(()=>{if(err&&!err.hidden)err.focus();});});

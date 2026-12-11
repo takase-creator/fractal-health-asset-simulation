@@ -2,8 +2,7 @@
 (()=>{'use strict';
  const $=id=>document.getElementById(id);
  const money=v=>(v<0?'−':'')+fmt(Math.abs(Math.round(v)));
- const fields=['currentCostAssumption','changedCostAssumption','exerciseCostAssumption','changedLossAssumption','savingAssumption','retireAssumption','pensionAssumption','livingAssumption','returnAssumption'];
- fields.forEach(id=>$(id).addEventListener('input',()=>updateAll()));
+ FINANCIAL_FIELDS.forEach(id=>$(id).addEventListener('input',()=>updateAll()));
  $('financialExample').addEventListener('click',()=>{for(const [id,v]of [['currentCostAssumption',20],['changedCostAssumption',10],['exerciseCostAssumption',3]])$(id).value=v;$('financialExampleNote').hidden=false;updateAll();});
  const fasting=document.createElement('div');fasting.className='field';fasting.innerHTML='<label for="fastingCondition">中性脂肪の採血条件</label><select id="fastingCondition"><option value="unknown">不明</option><option value="fasting">空腹時（10時間以上絶食）</option><option value="nonfasting">随時（食後）</option></select>';$('tg').closest('.field').after(fasting);$('fastingCondition').addEventListener('change',()=>updateAll());
  const method=$('roiFormula');method.innerHTML='<summary>金額の計算式・費用条件を見る</summary><p>80歳時点の差額 ＝ 変更後の年間費用・収入減を設定した資産 − 現在条件の資産。変更後の運動費用も年額で差し引きます。</p><p>30分1回の換算額 ＝ 上の差額（円）÷［（80 − 現在年齢）×52週×3回］。丸め前の金額で計算します。生涯の仮定を回数で割った参考値であり、運動1回の医療効果・収益ではありません。</p><button type="button" id="editExerciseCosts">現在・変更後の費用条件を編集する</button>';
@@ -52,9 +51,8 @@
  };
  const original=window.updateAll;
  window.updateAll=function(...args){
-  if([...fields,'income','assets',...Object.keys(RULES)].some(id=>!$(id).checkValidity())){$('simulationInputError').hidden=false;$('simulationInputError').textContent='費用条件の入力範囲を確認してください。結果は直前の条件のままです。';return;}
   const out=original.apply(this,args);
-  if(!invalidPressure()){
+  if(out!==false){
    const s=computeRisk(),sim=simulate(s);const alt=['impExercise','impQuitSmoke'].some(id=>$(id).checked)||Number($('impWeightLoss').value)>0?{...s,scenarioChanged:true}:null;
    renderReviewedModel(s,sim,alt);
    write('a80mainLabel','80歳時点の資産差額（費用の仮定）');
@@ -63,7 +61,6 @@
    write('roiSessionValue',fmtYen(computeExerciseValue(s,sim).perSessionYen));
   }return out;
  };
- function invalidPressure(){return $('sbp').value!==''&&$('dbp').value!==''&&n('sbp')<=n('dbp');}
  const report=window.renderReportA4;
  window.renderReportA4=function(s,sim,life){
   report(s,sim,life);const riskHead=document.querySelector('#reportA4 .ra-risk-title');if(riskHead)riskHead.textContent='独自参考ポイント（医学的な疾患分類ではありません）';const isLife=document.body.dataset.mode==='lifespan',a=economicInputs();

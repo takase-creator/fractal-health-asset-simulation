@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="assets/bp-brand.css?v=d3f991f01e">
 <link rel="stylesheet" href="assets/mobile-experience.css?v=74a623032b">
 <link rel="stylesheet" href="assets/min/evidence-catalog.css?v=3e06359c02">
+<link rel="stylesheet" href="assets/habit-comparison.css?v=a6f0773fc5">
 </head>
 <body><aside class="nippn-review-note" aria-label="共通体験ページのご案内"><strong>BODY PALETTE｜共通体験ページ</strong><p>このページでは回答を送信・保存しません。回答の保存には、企業から案内された専用URLをご利用ください。</p></aside>
 
@@ -424,6 +425,32 @@
   <div class="pb">
 
 
+
+    <section class="habit-comparison" id="habitComparison" aria-labelledby="habitComparisonTitle">
+      <h3 id="habitComparisonTitle">今の習慣を変えたら？</h3>
+      <div class="habit-comparison-actions" role="group" aria-label="比べたい習慣">
+        <button type="button" data-habit-scenario="exercise" aria-controls="habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
+        <button type="button" data-habit-scenario="smoking" aria-controls="habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+      </div>
+      <div class="habit-comparison-output" id="habitComparisonOutput" aria-live="polite" hidden>
+        <dl class="habit-comparison-habits">
+          <div><dt>今の習慣（入力）</dt><dd data-field="current"></dd></div>
+          <div><dt>変更後の条件例</dt><dd data-field="scenario"></dd></div>
+        </dl>
+        <div class="habit-comparison-study">
+          <h4 data-field="study"></h4>
+          <dl class="habit-comparison-values">
+            <div><dt data-field="baseline-label"></dt><dd data-field="baseline"></dd></div>
+            <div><dt data-field="change-label"></dt><dd data-field="change"></dd></div>
+          </dl>
+          <p class="habit-comparison-unit" data-field="unit"></p>
+          <p class="habit-comparison-context" data-field="context"></p>
+          <p class="habit-comparison-context">研究に参加した集団の数値です。個人の発症確率や改善幅は予測できません。</p>
+          <a class="habit-comparison-source" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+      </div>
+    </section>
+
     <div class="print-title">健康資産シミュレーション｜参考試算結果</div>
 
 
@@ -569,11 +596,19 @@
           <div class="isr-note" id="impWeightNote">ボタン（−／＋）またはバーで、減らす体重を選べます。身長・体重の入力が必要です。</div>
         </div>
       </div>
-      <div class="improve-result" id="improveResult" style="display:none">
-        <div class="ir-item">
-          <div class="ir-label" id="impRiskLabel">総合疾患リスクスコア</div>
-          <div class="ir-val small" id="impRiskScore">--</div>
+      <section class="scenario-risk-comparison" id="scenarioRiskComparison" aria-labelledby="scenarioRiskComparisonTitle" hidden>
+        <h3 id="scenarioRiskComparisonTitle">リスクの参考点を比べる</h3>
+        <p>入力値と選んだ生活習慣に基づく独自の0〜100点です。発症確率や健診値の変化は予測できません。</p>
+        <div class="scenario-risk-total">
+          <div><strong>総合点</strong><small id="impRiskLabel">独自参考ポイント</small></div>
+          <strong id="impRiskScore" aria-live="polite">--</strong>
         </div>
+        <table class="scenario-risk-table">
+          <thead><tr><th scope="col">領域</th><th scope="col">現在</th><th scope="col">変更後</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <div class="improve-result" id="improveResult" style="display:none">
         <div class="ir-item">
           <div class="ir-label" id="impOutcomeLabel">改善した場合の80歳資産</div>
           <div class="ir-val" id="impGood">--</div>
@@ -851,5 +886,6 @@
 <script src="assets/intent-experience.js?v=40bd768882"></script>
 <script src="assets/reviewed-ui.js"></script>
 <script src="assets/min/evidence-catalog.js?v=2918d39349"></script>
+<script src="assets/habit-comparison.js?v=cf2d87444a"></script>
 </body>
 </html>

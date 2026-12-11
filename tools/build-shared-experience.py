@@ -22,6 +22,63 @@ h=h.replace('<head>','<head>\n<link rel="canonical" href="https://takase-creator
 for f in ['assets/message-first.js']:
     digest=hashlib.sha256((root/f).read_bytes()).hexdigest()[:10]
     h=re.sub(re.escape(f)+r'\?v=[a-f0-9]+',f+'?v='+digest,h)
+
+# Public and saved copies include the shared result comparisons.
+research_comparison = '''
+    <section class="habit-comparison" id="habitComparison" aria-labelledby="habitComparisonTitle">
+      <h3 id="habitComparisonTitle">今の習慣を変えたら？</h3>
+      <div class="habit-comparison-actions" role="group" aria-label="比べたい習慣">
+        <button type="button" data-habit-scenario="exercise" aria-controls="habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
+        <button type="button" data-habit-scenario="smoking" aria-controls="habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+      </div>
+      <div class="habit-comparison-output" id="habitComparisonOutput" aria-live="polite" hidden>
+        <dl class="habit-comparison-habits">
+          <div><dt>今の習慣（入力）</dt><dd data-field="current"></dd></div>
+          <div><dt>変更後の条件例</dt><dd data-field="scenario"></dd></div>
+        </dl>
+        <div class="habit-comparison-study">
+          <h4 data-field="study"></h4>
+          <dl class="habit-comparison-values">
+            <div><dt data-field="baseline-label"></dt><dd data-field="baseline"></dd></div>
+            <div><dt data-field="change-label"></dt><dd data-field="change"></dd></div>
+          </dl>
+          <p class="habit-comparison-unit" data-field="unit"></p>
+          <p class="habit-comparison-context" data-field="context"></p>
+          <p class="habit-comparison-context">研究に参加した集団の数値です。個人の発症確率や改善幅は予測できません。</p>
+          <a class="habit-comparison-source" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+      </div>
+    </section>
+'''
+previous_comparison = '''      <div class="improve-result" id="improveResult" style="display:none">
+        <div class="ir-item">
+          <div class="ir-label" id="impRiskLabel">総合疾患リスクスコア</div>
+          <div class="ir-val small" id="impRiskScore">--</div>
+        </div>'''
+score_comparison = '''      <section class="scenario-risk-comparison" id="scenarioRiskComparison" aria-labelledby="scenarioRiskComparisonTitle" hidden>
+        <h3 id="scenarioRiskComparisonTitle">リスクの参考点を比べる</h3>
+        <p>入力値と選んだ生活習慣に基づく独自の0〜100点です。発症確率や健診値の変化は予測できません。</p>
+        <div class="scenario-risk-total">
+          <div><strong>総合点</strong><small id="impRiskLabel">独自参考ポイント</small></div>
+          <strong id="impRiskScore" aria-live="polite">--</strong>
+        </div>
+        <table class="scenario-risk-table">
+          <thead><tr><th scope="col">領域</th><th scope="col">現在</th><th scope="col">変更後</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </section>
+      <div class="improve-result" id="improveResult" style="display:none">'''
+result_start = '    <div class="print-title">健康資産シミュレーション｜参考試算結果</div>'
+if h.count(result_start)!=1 or h.count(previous_comparison)!=1:
+    raise ValueError('Could not find the shared result comparison insertion points')
+h=h.replace(result_start,research_comparison+'\n'+result_start,1)
+h=h.replace(previous_comparison,score_comparison,1)
+css_file='assets/habit-comparison.css'
+js_file='assets/habit-comparison.js'
+css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
+js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
+h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
+h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
 for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)
 # Keep the previous standalone download usable without relative CSS, JS or images.
 public='https://takase-creator.github.io/fractal-health-asset-simulation/'

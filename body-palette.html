@@ -26,7 +26,7 @@
 <link rel="stylesheet" href="assets/bp-brand.css?v=d3f991f01e">
 <link rel="stylesheet" href="assets/mobile-experience.css?v=74a623032b">
 <link rel="stylesheet" href="assets/min/evidence-catalog.css?v=3e06359c02">
-<link rel="stylesheet" href="assets/habit-comparison.css?v=a6f0773fc5">
+<link rel="stylesheet" href="assets/habit-comparison.css?v=1f63dd7b73">
 <link rel="stylesheet" href="assets/evidence-disclosure.css?v=0f509666cf">
 </head>
 <body><aside class="nippn-review-note" aria-label="共通体験ページのご案内"><strong>BODY PALETTE｜共通体験ページ</strong><p>このページでは回答を送信・保存しません。回答の保存には、企業から案内された専用URLをご利用ください。</p></aside>
@@ -430,13 +430,18 @@
     <section class="habit-comparison" id="habitComparison" aria-labelledby="habitComparisonTitle">
       <h3 id="habitComparisonTitle">今の習慣を変えたら？</h3>
       <div class="habit-comparison-actions" role="group" aria-label="比べたい習慣">
-        <button type="button" data-habit-scenario="exercise" aria-controls="habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
-        <button type="button" data-habit-scenario="smoking" aria-controls="habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+        <button type="button" data-habit-scenario="exercise" aria-controls="habitScenarioPreview habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
+        <button type="button" data-habit-scenario="smoking" aria-controls="habitScenarioPreview habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+      </div>
+      <p class="habit-comparison-context" id="habitScenarioNote" role="status" hidden></p>
+      <div class="habit-scenario-preview" id="habitScenarioPreview" hidden>
+        <div role="status">総合参考点 <strong></strong><p></p></div>
+        <a href="#scenarioRiskComparison">6領域の内訳・条件を見る →</a>
       </div>
       <div class="habit-comparison-output" id="habitComparisonOutput" aria-live="polite" hidden>
         <dl class="habit-comparison-habits">
           <div><dt>今の習慣（入力）</dt><dd data-field="current"></dd></div>
-          <div><dt>変更後の条件例</dt><dd data-field="scenario"></dd></div>
+          <div><dt>研究で比べる条件</dt><dd data-field="scenario"></dd></div>
         </dl>
         <div class="habit-comparison-study">
           <h4 data-field="study"></h4>
@@ -480,6 +485,10 @@
 
 
     <div class="age80-box mode-asset-only" id="age80box">
+      <div class="current-asset-result">
+        <div>80歳時点の資産額（現在の条件）</div>
+        <strong id="currentAsset80">--</strong>
+      </div>
       <div class="a80-main">
         <div class="a80-main-label" id="a80mainLabel">追加負担なしの比較基準に対する、80歳時点の資産差額</div>
         <div class="a80-main-num" id="a80diffBig">--</div>
@@ -887,7 +896,7 @@
 <script src="assets/intent-experience.js?v=03ec7a2643"></script>
 <script src="assets/reviewed-ui.js?v=fd92c35867"></script>
 <script src="assets/min/evidence-catalog.js?v=2918d39349"></script>
-<script src="assets/habit-comparison.js?v=cf2d87444a"></script>
+<script src="assets/habit-comparison.js?v=de90846aa4"></script>
 <script src="assets/basic-input-flow.js?v=3450091e2e"></script>
 <script src="assets/evidence-disclosure.js?v=cfc24e6aac"></script>
 </body>

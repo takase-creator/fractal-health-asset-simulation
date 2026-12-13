@@ -16,6 +16,13 @@
   ];
   const output = panel.querySelector('.habit-comparison-output');
   const buttons = [...panel.querySelectorAll('[data-habit-scenario]')];
+  const scenarioInputs = {
+    exercise: document.getElementById('impExercise'),
+    smoking: document.getElementById('impQuitSmoke'),
+  };
+  const scenarioNote = document.getElementById('habitScenarioNote');
+  const scenarioPreview = document.getElementById('habitScenarioPreview');
+  const balance = document.getElementById('currentAsset80');
   let selected = '';
 
   function write(field, value) {
@@ -27,7 +34,7 @@
     const nextLevel = activityLevels.find(level => level.minutes > currentMinutes);
     const studyLevel = nextLevel ?? activityLevels.at(-1);
     write('current', currentMinutes ? `運動が週${currentMinutes}分` : '運動はほぼない');
-    write('scenario', nextLevel ? `速歩相当の活動を週${nextLevel.minutes}分にする場合` : '現在の運動量を維持');
+    write('scenario', `活動ゼロと速歩相当の活動が週${studyLevel.minutes}分`);
     write('study', '研究の比較｜心血管疾患の発症リスク');
     write('baseline-label', '仕事以外の身体活動ゼロ');
     write('change-label', `速歩相当の活動が週${studyLevel.minutes}分`);
@@ -39,9 +46,8 @@
   }
 
   function renderSmoking() {
-    const smoking = smokingInput.value;
     write('current', smokingInput.selectedOptions[0]?.textContent ?? '未入力');
-    write('scenario', smoking === 'current' ? '禁煙を始めて続ける場合' : '吸わない状態を維持');
+    write('scenario', '喫煙継続と禁煙後5年未満');
     write('study', '研究の比較｜心血管疾患の発症率');
     // Duncan et al. (2019), pooled cohort, Table 3 (20 or more pack-years).
     write('baseline-label', '喫煙を継続');
@@ -62,6 +68,12 @@
   function render() {
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.habitScenario === selected)));
     output.hidden = !selected;
+    scenarioNote.hidden = !scenarioInputs[selected]?.disabled;
+    if (!scenarioNote.hidden) {
+      scenarioNote.textContent = selected === 'exercise'
+        ? '入力した運動量はすでに週90分以上のため、試算の運動条件は変わりません。'
+        : '非喫煙または禁煙済みの入力なので、試算の喫煙条件は変わりません。';
+    }
     if (selected === 'exercise') renderExercise();
     if (selected === 'smoking') renderSmoking();
   }
@@ -69,6 +81,8 @@
   for (const button of buttons) {
     button.addEventListener('click', () => {
       selected = button.dataset.habitScenario;
+      const input = scenarioInputs[selected];
+      if (!input.disabled && !input.checked) input.click();
       render();
     });
   }
@@ -85,9 +99,17 @@
   document.getElementById('selectedChanges').before(scoreComparison);
   window.renderExperience = function (state, simulation, alternative, overrides) {
     renderExperience(state, simulation, alternative, overrides);
+    const amount = simulation.red80;
+    balance.textContent = (amount < 0 ? '−' : '') + fmt(Math.abs(amount));
+    scenarioPreview.hidden = !alternative;
     scoreComparison.hidden = !alternative;
     scoreRows.replaceChildren();
     if (!alternative) return;
+
+    scenarioPreview.querySelector('strong').textContent = `${state.medScore}点 → ${alternative.medScore}点`;
+    scenarioPreview.querySelector('p').textContent = describeScenarioChanges(
+      state, overrides, Number(document.getElementById('weight').value)
+    ).join(' ／ ');
 
     RISK_LABELS.forEach(([label, key], index) => {
       const current = state.risks[key];
@@ -107,6 +129,11 @@
     });
   };
 
-  // Keep the choices visible above the existing graph and the mode-specific results.
-  document.querySelector('#p1 > .pb')?.prepend(panel);
+  // Put the balance before the cost difference and keep the choices above the graph.
+  document.querySelector('#p1 > .pb')?.prepend(document.getElementById('age80box'), panel);
+  document.getElementById('chart').setAttribute(
+    'aria-label', '現在の年齢から80歳までの資産推移を比較する参考グラフ。比較金額と計算条件は結果画面で確認できます。'
+  );
+  // The shared page calculated once before this display handler was installed.
+  updateAll();
 })();

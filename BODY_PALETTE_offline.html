@@ -653,6 +653,34 @@ body.message-first #reportA4 .ra-hero-num{color:#b02c65}
 .habit-comparison-actions button:hover { background: #e3f4f0; }
 .habit-comparison-actions button[aria-pressed="true"] { background: #075954; color: #fff; }
 .habit-comparison-actions button:focus-visible { outline: 2px solid #075954; outline-offset: 3px; }
+body[data-mode="lifespan"] #age80box { display: none; }
+.current-asset-result {
+  color: #164f4a;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #c9e2df;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.current-asset-result strong {
+  display: block;
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+body.message-first #age80box .a80-main #a80diffBig[data-value-kind="number"] {
+  font-size: clamp(1.25rem, 5vw, 2rem) !important;
+}
+.habit-scenario-preview {
+  margin-top: 12px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #e1f4ef;
+  color: #173b3a;
+}
+.habit-scenario-preview strong { font-size: 1.2rem; }
+.habit-scenario-preview p { margin: 4px 0; font-size: .85rem; }
+.habit-scenario-preview a { color: #075954; font-size: .85rem; text-decoration: underline; }
 .habit-comparison-output { margin-top: 14px; }
 .habit-comparison-output[hidden] { display: none; }
 .habit-comparison-habits { margin: 0 0 14px; }
@@ -1146,13 +1174,18 @@ body.message-first #reportA4 .ra-hero-num{color:#b02c65}
     <section class="habit-comparison" id="habitComparison" aria-labelledby="habitComparisonTitle">
       <h3 id="habitComparisonTitle">今の習慣を変えたら？</h3>
       <div class="habit-comparison-actions" role="group" aria-label="比べたい習慣">
-        <button type="button" data-habit-scenario="exercise" aria-controls="habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
-        <button type="button" data-habit-scenario="smoking" aria-controls="habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+        <button type="button" data-habit-scenario="exercise" aria-controls="habitScenarioPreview habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
+        <button type="button" data-habit-scenario="smoking" aria-controls="habitScenarioPreview habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+      </div>
+      <p class="habit-comparison-context" id="habitScenarioNote" role="status" hidden></p>
+      <div class="habit-scenario-preview" id="habitScenarioPreview" hidden>
+        <div role="status">総合参考点 <strong></strong><p></p></div>
+        <a href="#scenarioRiskComparison">6領域の内訳・条件を見る →</a>
       </div>
       <div class="habit-comparison-output" id="habitComparisonOutput" aria-live="polite" hidden>
         <dl class="habit-comparison-habits">
           <div><dt>今の習慣（入力）</dt><dd data-field="current"></dd></div>
-          <div><dt>変更後の条件例</dt><dd data-field="scenario"></dd></div>
+          <div><dt>研究で比べる条件</dt><dd data-field="scenario"></dd></div>
         </dl>
         <div class="habit-comparison-study">
           <h4 data-field="study"></h4>
@@ -1196,6 +1229,10 @@ body.message-first #reportA4 .ra-hero-num{color:#b02c65}
 
 
     <div class="age80-box mode-asset-only" id="age80box">
+      <div class="current-asset-result">
+        <div>80歳時点の資産額（現在の条件）</div>
+        <strong id="currentAsset80">--</strong>
+      </div>
       <div class="a80-main">
         <div class="a80-main-label" id="a80mainLabel">追加負担なしの比較基準に対する、80歳時点の資産差額</div>
         <div class="a80-main-num" id="a80diffBig">--</div>
@@ -2097,6 +2134,13 @@ return {parseDocument,mergeDocuments,defs,bounds};
   ];
   const output = panel.querySelector('.habit-comparison-output');
   const buttons = [...panel.querySelectorAll('[data-habit-scenario]')];
+  const scenarioInputs = {
+    exercise: document.getElementById('impExercise'),
+    smoking: document.getElementById('impQuitSmoke'),
+  };
+  const scenarioNote = document.getElementById('habitScenarioNote');
+  const scenarioPreview = document.getElementById('habitScenarioPreview');
+  const balance = document.getElementById('currentAsset80');
   let selected = '';
 
   function write(field, value) {
@@ -2108,7 +2152,7 @@ return {parseDocument,mergeDocuments,defs,bounds};
     const nextLevel = activityLevels.find(level => level.minutes > currentMinutes);
     const studyLevel = nextLevel ?? activityLevels.at(-1);
     write('current', currentMinutes ? `運動が週${currentMinutes}分` : '運動はほぼない');
-    write('scenario', nextLevel ? `速歩相当の活動を週${nextLevel.minutes}分にする場合` : '現在の運動量を維持');
+    write('scenario', `活動ゼロと速歩相当の活動が週${studyLevel.minutes}分`);
     write('study', '研究の比較｜心血管疾患の発症リスク');
     write('baseline-label', '仕事以外の身体活動ゼロ');
     write('change-label', `速歩相当の活動が週${studyLevel.minutes}分`);
@@ -2120,9 +2164,8 @@ return {parseDocument,mergeDocuments,defs,bounds};
   }
 
   function renderSmoking() {
-    const smoking = smokingInput.value;
     write('current', smokingInput.selectedOptions[0]?.textContent ?? '未入力');
-    write('scenario', smoking === 'current' ? '禁煙を始めて続ける場合' : '吸わない状態を維持');
+    write('scenario', '喫煙継続と禁煙後5年未満');
     write('study', '研究の比較｜心血管疾患の発症率');
     // Duncan et al. (2019), pooled cohort, Table 3 (20 or more pack-years).
     write('baseline-label', '喫煙を継続');
@@ -2143,6 +2186,12 @@ return {parseDocument,mergeDocuments,defs,bounds};
   function render() {
     buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.habitScenario === selected)));
     output.hidden = !selected;
+    scenarioNote.hidden = !scenarioInputs[selected]?.disabled;
+    if (!scenarioNote.hidden) {
+      scenarioNote.textContent = selected === 'exercise'
+        ? '入力した運動量はすでに週90分以上のため、試算の運動条件は変わりません。'
+        : '非喫煙または禁煙済みの入力なので、試算の喫煙条件は変わりません。';
+    }
     if (selected === 'exercise') renderExercise();
     if (selected === 'smoking') renderSmoking();
   }
@@ -2150,6 +2199,8 @@ return {parseDocument,mergeDocuments,defs,bounds};
   for (const button of buttons) {
     button.addEventListener('click', () => {
       selected = button.dataset.habitScenario;
+      const input = scenarioInputs[selected];
+      if (!input.disabled && !input.checked) input.click();
       render();
     });
   }
@@ -2166,9 +2217,17 @@ return {parseDocument,mergeDocuments,defs,bounds};
   document.getElementById('selectedChanges').before(scoreComparison);
   window.renderExperience = function (state, simulation, alternative, overrides) {
     renderExperience(state, simulation, alternative, overrides);
+    const amount = simulation.red80;
+    balance.textContent = (amount < 0 ? '−' : '') + fmt(Math.abs(amount));
+    scenarioPreview.hidden = !alternative;
     scoreComparison.hidden = !alternative;
     scoreRows.replaceChildren();
     if (!alternative) return;
+
+    scenarioPreview.querySelector('strong').textContent = `${state.medScore}点 → ${alternative.medScore}点`;
+    scenarioPreview.querySelector('p').textContent = describeScenarioChanges(
+      state, overrides, Number(document.getElementById('weight').value)
+    ).join(' ／ ');
 
     RISK_LABELS.forEach(([label, key], index) => {
       const current = state.risks[key];
@@ -2188,8 +2247,13 @@ return {parseDocument,mergeDocuments,defs,bounds};
     });
   };
 
-  // Keep the choices visible above the existing graph and the mode-specific results.
-  document.querySelector('#p1 > .pb')?.prepend(panel);
+  // Put the balance before the cost difference and keep the choices above the graph.
+  document.querySelector('#p1 > .pb')?.prepend(document.getElementById('age80box'), panel);
+  document.getElementById('chart').setAttribute(
+    'aria-label', '現在の年齢から80歳までの資産推移を比較する参考グラフ。比較金額と計算条件は結果画面で確認できます。'
+  );
+  // The shared page calculated once before this display handler was installed.
+  updateAll();
 })();
 </script>
 <script>(() => {

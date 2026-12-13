@@ -29,13 +29,18 @@ research_comparison = '''
     <section class="habit-comparison" id="habitComparison" aria-labelledby="habitComparisonTitle">
       <h3 id="habitComparisonTitle">今の習慣を変えたら？</h3>
       <div class="habit-comparison-actions" role="group" aria-label="比べたい習慣">
-        <button type="button" data-habit-scenario="exercise" aria-controls="habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
-        <button type="button" data-habit-scenario="smoking" aria-controls="habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+        <button type="button" data-habit-scenario="exercise" aria-controls="habitScenarioPreview habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
+        <button type="button" data-habit-scenario="smoking" aria-controls="habitScenarioPreview habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+      </div>
+      <p class="habit-comparison-context" id="habitScenarioNote" role="status" hidden></p>
+      <div class="habit-scenario-preview" id="habitScenarioPreview" hidden>
+        <div role="status">総合参考点 <strong></strong><p></p></div>
+        <a href="#scenarioRiskComparison">6領域の内訳・条件を見る →</a>
       </div>
       <div class="habit-comparison-output" id="habitComparisonOutput" aria-live="polite" hidden>
         <dl class="habit-comparison-habits">
           <div><dt>今の習慣（入力）</dt><dd data-field="current"></dd></div>
-          <div><dt>変更後の条件例</dt><dd data-field="scenario"></dd></div>
+          <div><dt>研究で比べる条件</dt><dd data-field="scenario"></dd></div>
         </dl>
         <div class="habit-comparison-study">
           <h4 data-field="study"></h4>
@@ -70,10 +75,17 @@ score_comparison = '''      <section class="scenario-risk-comparison" id="scenar
       </section>
       <div class="improve-result" id="improveResult" style="display:none">'''
 result_start = '    <div class="print-title">健康資産シミュレーション｜参考試算結果</div>'
-if h.count(result_start)!=1 or h.count(previous_comparison)!=1:
+asset_result_start = '    <div class="age80-box mode-asset-only" id="age80box">'
+asset_balance = '''
+      <div class="current-asset-result">
+        <div>80歳時点の資産額（現在の条件）</div>
+        <strong id="currentAsset80">--</strong>
+      </div>'''
+if any(h.count(marker)!=1 for marker in (result_start,previous_comparison,asset_result_start)):
     raise ValueError('Could not find the shared result comparison insertion points')
 h=h.replace(result_start,research_comparison+'\n'+result_start,1)
 h=h.replace(previous_comparison,score_comparison,1)
+h=h.replace(asset_result_start,asset_result_start+asset_balance,1)
 for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css'):
     css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)

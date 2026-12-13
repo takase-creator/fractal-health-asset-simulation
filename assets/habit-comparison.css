@@ -33,6 +33,34 @@
 .habit-comparison-actions button:hover { background: #e3f4f0; }
 .habit-comparison-actions button[aria-pressed="true"] { background: #075954; color: #fff; }
 .habit-comparison-actions button:focus-visible { outline: 2px solid #075954; outline-offset: 3px; }
+body[data-mode="lifespan"] #age80box { display: none; }
+.current-asset-result {
+  color: #164f4a;
+  padding: 0 0 12px;
+  border-bottom: 1px solid #c9e2df;
+  margin-bottom: 12px;
+  font-weight: 700;
+}
+.current-asset-result strong {
+  display: block;
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+body.message-first #age80box .a80-main #a80diffBig[data-value-kind="number"] {
+  font-size: clamp(1.25rem, 5vw, 2rem) !important;
+}
+.habit-scenario-preview {
+  margin-top: 12px;
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: #e1f4ef;
+  color: #173b3a;
+}
+.habit-scenario-preview strong { font-size: 1.2rem; }
+.habit-scenario-preview p { margin: 4px 0; font-size: .85rem; }
+.habit-scenario-preview a { color: #075954; font-size: .85rem; text-decoration: underline; }
 .habit-comparison-output { margin-top: 14px; }
 .habit-comparison-output[hidden] { display: none; }
 .habit-comparison-habits { margin: 0 0 14px; }

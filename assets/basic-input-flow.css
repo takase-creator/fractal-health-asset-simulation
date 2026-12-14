@@ -74,6 +74,23 @@
   width: 100%;
 }
 
+body.pre-run #assetResultShortcut {
+  display: none;
+}
+
+#assetResultShortcut {
+  display: inline-block;
+  margin-top: 4px;
+  color: #17594f;
+  font-size: .8rem;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
+#simulationResults {
+  scroll-margin-top: 5rem;
+}
+
 #step2Section .compact-finances:not([open]) {
   display: none;
 }

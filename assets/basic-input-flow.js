@@ -32,10 +32,16 @@
   financeRow.querySelector('label[for="assets"]').textContent = '総資産（万円）';
   const assetHint = assets.querySelector('.asset-hint');
   assetHint.id = 'basicIncomeHint';
-  assetHint.textContent = '空欄の場合は年収500万円・総資産0万円で試算します。総資産には貯蓄と投資の合計を入力します。';
-  get('income').setAttribute('aria-describedby', assetHint.id);
+  assetHint.textContent = '年収を入力すると試算結果が自動で表示されます。空欄で試算する場合は年収500万円・総資産0万円で計算します。総資産には貯蓄と投資の合計を入力します。';
+  const resultShortcut = document.createElement('a');
+  resultShortcut.id = 'assetResultShortcut';
+  resultShortcut.href = '#simulationResults';
+  resultShortcut.textContent = '資産の試算結果を見る ↓';
+  assetHint.after(resultShortcut);
+  const income = get('income');
+  income.setAttribute('aria-describedby', assetHint.id);
   get('assets').setAttribute('aria-describedby', assetHint.id);
-  get('income').removeAttribute('aria-description');
+  income.removeAttribute('aria-description');
 
   const financeSummary = finances.querySelector('summary');
   financeSummary.textContent = '費用の詳細（任意）';
@@ -85,8 +91,9 @@
     row.classList.add('checkup-grid');
   }
 
+  const run = get('runBtn');
   const reset = get('resetFormBtn');
-  get('runBtn').after(reset.parentElement);
+  run.after(reset.parentElement);
   reset.addEventListener('click', () => {
     finances.querySelectorAll('input[type="number"]').forEach(field => {
       field.value = field.defaultValue;
@@ -97,4 +104,29 @@
     profile.open = false;
     updateAll();
   });
+
+  const body = document.body;
+  const previewHint = get('prerunMsg').querySelector('.pm-s');
+  const previewText = '年収を入力すると、資産推移のグラフと試算額がここに表示されます。';
+  const update = window.updateAll;
+  window.updateAll = function (...args) {
+    const assetMode = body.dataset.mode === 'asset';
+    if (assetMode && previewHint.textContent !== previewText) previewHint.textContent = previewText;
+
+    if (!assetMode || !body.classList.contains('pre-run') ||
+        income.value === '' || !income.validity.valid) {
+      return update.apply(this, args);
+    }
+
+    // Reveal the canvas before drawing so the first update uses its displayed size.
+    body.classList.remove('pre-run');
+    let result;
+    try {
+      result = update.apply(this, args);
+      if (result === true) run.textContent = 'この条件で再計算する';
+      return result;
+    } finally {
+      if (result !== true) body.classList.add('pre-run');
+    }
+  };
 })();

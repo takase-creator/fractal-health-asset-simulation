@@ -20,7 +20,6 @@
     smoking: document.getElementById('impQuitSmoke'),
   };
   const scenarioNote = document.getElementById('habitScenarioNote');
-  const balance = document.getElementById('currentAsset80');
   let selected = '';
 
   function write(field, value) {
@@ -91,17 +90,8 @@
     render();
   });
 
-  const renderExperience = window.renderExperience;
-  window.renderExperience = function (state, simulation, alternative, overrides) {
-    renderExperience(state, simulation, alternative, overrides);
-    const amount = simulation.red80;
-    balance.textContent = (amount < 0 ? '−' : '') + fmt(Math.abs(amount));
-  };
-
   document.getElementById('lifespanResult').after(panel);
   document.getElementById('chart').setAttribute(
     'aria-label', '現在の年齢から80歳までの資産推移を比較する参考グラフ。比較金額と計算条件は結果画面で確認できます。'
   );
-  // The shared page calculated once before this display handler was installed.
-  updateAll();
 })();

@@ -65,6 +65,11 @@
     padding-top: 8px !important;
   }
 
+  body.message-first #age80box .a80-calc .cv {
+    white-space: normal !important;
+    overflow-wrap: anywhere !important;
+  }
+
   body.message-first #p1 > .pb > .graph-wrap {
     margin-top: 0 !important;
   }
@@ -83,6 +88,10 @@
   .life-screening h3 {
     margin: 0 0 4px;
     font-size: 1.05rem;
+  }
+
+  #checkupPreview {
+    margin: 0 0 12px;
   }
 
   .life-screening p {

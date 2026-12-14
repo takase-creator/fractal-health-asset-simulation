@@ -1,0 +1,96 @@
+#step2Section .checkup-age {
+  max-width: 12rem;
+  margin: 0 0 12px;
+}
+
+.compact-input-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #7caaa4;
+  border-radius: 5px;
+  background: #fff;
+  color: #17594f;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.compact-input-button:focus-visible {
+  outline: 3px solid #278e82;
+  outline-offset: 3px;
+}
+
+#step2Section .compact-photo > summary::-webkit-details-marker {
+  display: none;
+}
+
+#step2Section .compact-photo > summary::after {
+  content: '＋';
+  margin-inline-start: 8px;
+}
+
+#step2Section .compact-photo[open] > summary::after {
+  content: '−';
+}
+
+#step2Section .compact-photo > summary {
+  margin-bottom: 6px;
+}
+
+#step2Section .compact-finance-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 8px;
+}
+
+#step2Section .compact-assets .field {
+  min-width: 0;
+  margin: 0;
+}
+
+#step2Section .compact-assets input {
+  min-width: 0;
+  width: 100%;
+}
+
+#step2Section .compact-finances:not([open]) {
+  display: none;
+}
+
+#step2Section .compact-finances[open] {
+  margin-top: 8px;
+}
+
+#lifespanResult .life-vision {
+  margin-top: 8px;
+}
+
+#lifespanResult .life-vision-sub {
+  max-width: 50rem;
+}
+
+#lifespanResult .life-days {
+  display: none;
+}
+
+.habit-tobacco-cost .field {
+  max-width: 16rem;
+  margin: 12px 0 4px;
+}
+
+.tobacco-chart-note {
+  margin: 5px 0;
+  font-size: .83rem;
+  line-height: 1.65;
+}
+
+@media (max-width: 480px) {
+  .compact-input-button {
+    padding-inline: 8px;
+  }
+}

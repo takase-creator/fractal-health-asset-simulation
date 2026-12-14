@@ -15,12 +15,19 @@ p=root/'assets/message-first.js';s=p.read_text()
 s=s.replace('株式会社ニップン様｜操作確認用','BODY PALETTE｜共通体験ページ').replace('公開期間は未設定です。アンケートの回答は送信・保存されません。','このページでは回答を送信・保存しません。回答の保存には、企業から案内された専用URLをご利用ください。')
 s=s.replace('健診値・生活習慣・試算条件を入力し、グラフと結果を確認します。','分かる健診結果を入力します。健康資産の試算には年収を使います。')
 p.write_text(s)
+# The company reference retains its existing two-mode input control.
+p=root/'assets/body-palette-ui.js'
+s=p.read_text()
+chooser_start=s.index(" const photo=document.querySelector('.ocr-box')")
+chooser_end=s.index(" // The logo is a navigation affordance",chooser_start)
+p.write_text(s[:chooser_start]+s[chooser_end:])
 h=(source/'index.html').read_text()
+h=h.replace('assets/min/body-palette-ui.js','assets/body-palette-ui.js',1)
 h=h.replace('ニップン様｜健康資産・健康年数シミュレーション | BODY PALETTE','健康資産・健康年数シミュレーション | BODY PALETTE')
 h=h.replace('株式会社ニップン様｜操作確認用','BODY PALETTE｜共通体験ページ').replace('公開期間は未設定です。アンケートの回答は送信・保存されません。','このページでは回答を送信・保存しません。回答の保存には、企業から案内された専用URLをご利用ください。')
 h=h.replace('aria-label="操作確認用のご案内"','aria-label="共通体験ページのご案内"')
 h=h.replace('<head>','<head>\n<link rel="canonical" href="https://takase-creator.github.io/fractal-health-asset-simulation/health-asset-simulation.html">',1)
-for f in ['assets/message-first.js']:
+for f in ['assets/message-first.js','assets/body-palette-ui.js']:
     digest=hashlib.sha256((root/f).read_bytes()).hexdigest()[:10]
     h=re.sub(re.escape(f)+r'\?v=[a-f0-9]+',f+'?v='+digest,h)
 
@@ -86,10 +93,10 @@ if any(h.count(marker)!=1 for marker in (result_start,previous_comparison,asset_
 h=h.replace(result_start,research_comparison+'\n'+result_start,1)
 h=h.replace(previous_comparison,score_comparison,1)
 h=h.replace(asset_result_start,asset_result_start+asset_balance,1)
-for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css'):
+for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css','assets/basic-input-flow.css'):
     css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
-for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/evidence-disclosure.js'):
+for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js'):
     js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
 for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)

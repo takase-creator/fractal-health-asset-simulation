@@ -3,59 +3,83 @@
 
   const get = id => document.getElementById(id);
   const checkup = get('modeFlow');
-  const income = get('income');
-  const incomeField = income.closest('.field');
-  const assets = get('assetInfoBox');
-  const optionalAssets = get('optionalAssets');
   const finances = get('economicAssumptions');
+  const assets = get('assetInfoBox');
+  const age = get('age').closest('.field');
+  age.classList.add('checkup-age');
+  checkup.before(age);
+
   const profileFields = get('gender').closest('.fg2');
-  const profileHeading = profileFields.previousElementSibling;
+  profileFields.previousElementSibling.remove();
   const profile = document.createElement('details');
   profile.className = 'optional-assets';
-  profile.innerHTML = '<summary>年齢・性別・生活習慣（任意）</summary>'
-    + '<p class="optional-defaults">初期条件は40歳・男性・運動ほぼなし・非喫煙です。必要に応じて変更できます。</p>';
-
-  const basicIncome = document.createElement('div');
-  basicIncome.className = 'asset-box mode-asset-only';
-  const incomeHint = document.createElement('p');
-  incomeHint.id = 'basicIncomeHint';
-  incomeHint.className = 'asset-hint';
-  incomeHint.textContent = '年収だけで資産を試算できます。空欄の場合は説明用の仮定500万円で試算します。';
-  income.setAttribute('aria-describedby', incomeHint.id);
-  income.removeAttribute('aria-description');
-  basicIncome.append(incomeField, incomeHint);
-  checkup.after(basicIncome, profile);
-
-  profileHeading.remove();
+  profile.innerHTML = '<summary>性別・生活習慣（任意）</summary>';
   profile.append(profileFields, get('cigCountField'));
+  checkup.after(assets, finances, profile);
+  get('optionalAssets').remove();
+
+  const financeButton = document.createElement('button');
+  financeButton.type = 'button';
+  financeButton.className = 'compact-input-button';
+  financeButton.textContent = '費用の詳細';
+  financeButton.setAttribute('aria-controls', finances.id);
+  financeButton.setAttribute('aria-expanded', 'false');
+  assets.classList.add('compact-assets');
+  const financeRow = assets.querySelector('.fg2');
+  financeRow.className = 'compact-finance-row';
+  financeRow.append(financeButton);
+  financeRow.querySelector('label[for="income"]').textContent = '年収（万円）';
+  financeRow.querySelector('label[for="assets"]').textContent = '総資産（万円）';
+  const assetHint = assets.querySelector('.asset-hint');
+  assetHint.id = 'basicIncomeHint';
+  assetHint.textContent = '空欄の場合は年収500万円・総資産0万円で試算します。総資産には貯蓄と投資の合計を入力します。';
+  get('income').setAttribute('aria-describedby', assetHint.id);
+  get('assets').setAttribute('aria-describedby', assetHint.id);
+  get('income').removeAttribute('aria-description');
 
   const financeSummary = finances.querySelector('summary');
-  financeSummary.textContent = '総資産・費用の詳細（任意）';
-  finances.classList.add('optional-assets');
+  financeSummary.textContent = '費用の詳細（任意）';
+  financeSummary.hidden = true;
+  finances.classList.add('compact-finances');
   finances.open = false;
   finances.querySelectorAll('input[type="number"]').forEach(field => {
     field.placeholder = field.defaultValue;
   });
-  assets.querySelector('.asset-hint').textContent = '総資産が空欄の場合は0万円で試算します。';
-  financeSummary.after(assets);
-  optionalAssets.remove();
+  financeButton.addEventListener('click', () => { finances.open = !finances.open; });
+  finances.addEventListener('toggle', () => {
+    financeButton.setAttribute('aria-expanded', String(finances.open));
+  });
 
-  const checkupTitle = checkup.querySelector('.checkup-method h3');
-  checkupTitle.textContent = '健診結果を入力する';
-  const checkupHint = document.createElement('p');
-  checkupHint.className = 'subnote';
-  checkupHint.textContent = '分かる項目だけで試算できます。';
-  checkupTitle.after(checkupHint);
+  const photo = checkup.querySelector('.ocr-box');
+  photo.querySelector('h3').textContent = '写真の撮影・選択';
+  const checkupHeading = document.createElement('div');
+  checkupHeading.className = 'checkup-method';
+  checkupHeading.innerHTML = '<h3>健診結果を入力する</h3><p class="subnote">分かる項目だけで試算できます。</p>';
+  photo.before(checkupHeading);
+
+  const photoDetails = document.createElement('details');
+  photoDetails.className = 'compact-photo';
+  photoDetails.innerHTML = '<summary class="compact-input-button">写真から読み取る</summary>';
+  photo.before(photoDetails);
+  photoDetails.append(photo);
+
+  const manual = get('advancedInputs');
+  const legacy = get('advToggle');
+  legacy.hidden = true;
+  legacy.disabled = true;
+  manual.style.display = '';
+  manual.querySelector(':scope > .subnote').hidden = true;
+  manual.after(get('precisionMeter'));
 
   const reset = get('resetFormBtn');
   get('runBtn').after(reset.parentElement);
-
   reset.addEventListener('click', () => {
     finances.querySelectorAll('input[type="number"]').forEach(field => {
       field.value = field.defaultValue;
     });
     get('financialExampleNote').hidden = true;
     finances.open = false;
+    photoDetails.open = false;
     profile.open = false;
     updateAll();
   });

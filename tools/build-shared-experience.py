@@ -26,6 +26,11 @@ h=h.replace('assets/min/body-palette-ui.js','assets/body-palette-ui.js',1)
 h=h.replace('ニップン様｜健康資産・健康年数シミュレーション | BODY PALETTE','健康資産・健康年数シミュレーション | BODY PALETTE')
 h=h.replace('株式会社ニップン様｜操作確認用','BODY PALETTE｜共通体験ページ').replace('公開期間は未設定です。アンケートの回答は送信・保存されません。','このページでは回答を送信・保存しません。回答の保存には、企業から案内された専用URLをご利用ください。')
 h=h.replace('aria-label="操作確認用のご案内"','aria-label="共通体験ページのご案内"')
+h=h.replace(
+    '経済モデルは年率3%・年齢別収入・貯蓄率等を仮定します。医療費はモデル費用×入力した負担割合、収入減は入力した率を使用。高額療養費・付加給付・税・個別家計・通院時間・交通費・運動費用は自動反映しません。',
+    '資産は入力した収入・支出・運用利回りなどの条件で試算します。追加費用、収入減、運動費用、たばこ代は入力した金額や率を反映します。税・給付・借入利息は自動計算しません。',
+    1,
+)
 h=h.replace('この結果は印刷・画像保存して、受診時の参考資料としてお使いいただけます。','',1)
 h=h.replace('<head>','<head>\n<link rel="canonical" href="https://takase-creator.github.io/fractal-health-asset-simulation/health-asset-simulation.html">',1)
 for f in ['assets/message-first.js','assets/body-palette-ui.js']:

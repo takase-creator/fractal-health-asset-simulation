@@ -1,14 +1,38 @@
-.evidence-catalog .evidence-main-fold > summary,
-.evidence-catalog .evidence-topic-fold > summary {
-  padding-block: 10px;
+.evidence-catalog {
+  padding-top: 0;
+  scroll-margin-top: 110px;
 }
 
-.evidence-catalog .evidence-main-fold > summary > h2,
-.evidence-catalog .evidence-topic-fold > summary > h3 {
+.evidence-catalog .evidence-main-fold > summary {
+  padding-block: 14px;
+}
+
+.evidence-catalog .evidence-main-fold > summary > h2 {
   display: inline;
   margin: 0;
 }
 
-.evidence-topic-fold {
-  border-bottom: 1px solid #c7dbd5;
+body.message-first .evidence-catalog .disclaimer {
+  width: 100%;
+  margin: 4px 0 18px !important;
+  padding: 0 0 12px;
+}
+
+.evidence-catalog .evidence-subsection {
+  margin-block: 10px;
+}
+
+.evidence-catalog .evidence-subsection > :is(h4, h5) {
+  margin: 0 0 4px;
+  color: #164f4a;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.evidence-catalog .source-list .evidence-subsection > h5 {
+  font-size: 12px;
+}
+
+.evidence-catalog #discDetail {
+  scroll-margin-top: 110px;
 }

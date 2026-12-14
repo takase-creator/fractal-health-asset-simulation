@@ -4,26 +4,36 @@
   const catalog = document.getElementById('evidenceCatalog');
   if (!catalog) return;
 
-  function foldHeading(heading, className) {
-    const disclosure = document.createElement('details');
-    disclosure.className = className;
-    const summary = document.createElement('summary');
-    heading.before(disclosure);
-    summary.append(heading);
-    disclosure.append(summary);
-    return disclosure;
+  const main = document.createElement('details');
+  main.className = 'evidence-main-fold';
+  const summary = document.createElement('summary');
+  const title = catalog.querySelector(':scope > h2');
+  title.textContent = '引用元・計算の根拠と免責事項';
+  summary.append(title);
+
+  const disclaimer = document.querySelector('.disclaimer');
+  document.getElementById('discToggle')?.remove();
+  document.getElementById('discDetail')?.classList.add('open');
+  document.querySelector('.all-source-link')?.remove();
+  main.append(summary, disclaimer, ...catalog.children);
+  catalog.append(main);
+
+  // Opening the footer reveals all topics, including the individual study notes.
+  for (const disclosure of main.querySelectorAll('details')) {
+    const section = document.createElement('div');
+    section.className = disclosure.className;
+    section.classList.add('evidence-subsection');
+    if (disclosure.id) section.id = disclosure.id;
+    const label = disclosure.querySelector(':scope > summary');
+    const heading = document.createElement(disclosure.closest('.source-list') ? 'h5' : 'h4');
+    heading.append(...label.childNodes);
+    label.remove();
+    section.append(heading, ...disclosure.childNodes);
+    disclosure.replaceWith(section);
   }
 
-  const footerNote = catalog.lastElementChild;
-  for (const heading of catalog.querySelectorAll(':scope > h3')) {
-    const topic = foldHeading(heading, 'evidence-topic-fold');
-    for (let next = topic.nextElementSibling; next && next !== footerNote && next.tagName !== 'H3'; next = topic.nextElementSibling) {
-      topic.append(next);
-    }
-  }
-
-  const main = foldHeading(catalog.querySelector(':scope > h2'), 'evidence-main-fold');
-  main.append(...Array.from(catalog.children).slice(1));
+  const studyGuide = catalog.querySelector('#allStudies + .evidence-help');
+  studyGuide.textContent = '各論文の対象・研究結果・限界と、このシミュレーションでの扱いを掲載しています。';
 
   function reveal(fragment) {
     if (!fragment.startsWith('#')) return null;
@@ -31,15 +41,10 @@
     if (!target || !catalog.contains(target)) return null;
 
     main.open = true;
-    for (let ancestor = target; ancestor !== catalog; ancestor = ancestor.parentElement) {
-      if (ancestor.tagName === 'DETAILS') ancestor.open = true;
-    }
-    const studyDetails = target.matches('.source-list > li') && target.querySelector(':scope > details');
-    if (studyDetails) studyDetails.open = true;
     return target;
   }
 
-  // Expand the destination before the existing citation handler scrolls and focuses it.
+  // Open the footer before the existing citation handler scrolls and focuses its destination.
   document.addEventListener('click', event => {
     const href = event.target.closest('a[href^="#"]')?.getAttribute('href');
     if (href) reveal(href);
@@ -49,6 +54,7 @@
     const target = reveal(window.location.hash);
     if (target) target.scrollIntoView({ block: 'start' });
   }
+
   window.addEventListener('hashchange', revealLocation);
   if (window.location.hash) requestAnimationFrame(revealLocation);
 })();

@@ -70,10 +70,6 @@
     overflow-wrap: anywhere !important;
   }
 
-  body.message-first #p1 > .pb > .graph-wrap {
-    margin-top: 0 !important;
-  }
-
   .life-screening {
     margin: 0 0 14px;
     padding: 14px 16px;

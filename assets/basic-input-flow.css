@@ -74,21 +74,63 @@
   width: 100%;
 }
 
-body.pre-run #assetResultShortcut {
+body.pre-run #inlineAssetResults,
+body[data-mode="asset"] #prerunMsg {
   display: none;
 }
 
-#assetResultShortcut {
-  display: inline-block;
-  margin-top: 4px;
-  color: #17594f;
-  font-size: .8rem;
-  font-weight: 700;
-  text-decoration: underline;
+@media screen {
+  #inlineAssetResults {
+    margin-top: 8px;
+  }
+
+  body.message-first #inlineAssetResults #age80box {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px 12px;
+    margin: 0 !important;
+  }
+
+  #inlineAssetResults #age80box > .basis-tag {
+    justify-self: center;
+  }
+
+  body.message-first #inlineAssetResults #age80box > .graph-wrap {
+    min-width: 0;
+    margin: 0 !important;
+    padding: 8px 0 !important;
+    text-align: start;
+  }
+
+  body.message-first #inlineAssetResults #age80box .asset-result-metrics :is(#currentAsset80, #a80diffBig) {
+    font-size: clamp(1.2rem, 2.4vw, 1.9rem) !important;
+  }
+
+  #inlineAssetResults #age80box :is(.current-asset-result > div, #a80mainLabel) {
+    font-size: clamp(.75rem, 1.05vw, .85rem);
+    line-height: 1.4;
+  }
+
+  #inlineAssetResults .tobacco-chart-note:empty {
+    display: none;
+  }
 }
 
-#simulationResults {
-  scroll-margin-top: 5rem;
+@media screen and (min-width: 840px) {
+  body.message-first #inlineAssetResults #age80box {
+    grid-template-columns: minmax(20rem, 2fr) minmax(0, 3fr);
+    grid-template-rows: min-content min-content min-content 1fr;
+  }
+
+  #inlineAssetResults #age80box > * {
+    grid-column: 1;
+  }
+
+  #inlineAssetResults #age80box > .graph-wrap {
+    grid-column: 2;
+    grid-row: 1 / 5;
+  }
 }
 
 #step2Section .compact-finances:not([open]) {

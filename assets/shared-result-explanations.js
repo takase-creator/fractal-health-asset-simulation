@@ -11,6 +11,7 @@
 
   const balance = get('currentAsset80').parentElement;
   const difference = get('a80diffBig').parentElement;
+  const graph = get('chart').closest('.graph-wrap');
   const assetMetrics = document.createElement('div');
   assetMetrics.className = 'asset-result-metrics';
   balance.before(assetMetrics);
@@ -18,7 +19,7 @@
   const assetNotes = document.createElement('div');
   assetNotes.className = 'asset-result-notes';
   const assumption = get('a80mainSub');
-  assetMetrics.after(assetNotes);
+  assetMetrics.after(graph, assetNotes);
   assetNotes.append(get('assetDifferenceBasis'), assumption);
   const assetSource = document.querySelector('.number-source-link:has(a[href="#assetBasis"])');
   if (assetSource) assetNotes.append(assetSource);
@@ -205,7 +206,6 @@
     <p id="tobaccoCostResult" class="tobacco-chart-note" role="status"></p>`;
   get('habitScenarioNote').after(tobacco);
 
-  const graph = document.querySelector('.graph-wrap');
   const graphNote = document.createElement('p');
   graphNote.className = 'tobacco-chart-note';
   graph.querySelector('.graph-sub').after(graphNote);

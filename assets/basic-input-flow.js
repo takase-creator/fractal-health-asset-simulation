@@ -30,15 +30,17 @@
   financeRow.append(financeButton);
   financeRow.querySelector('label[for="income"]').textContent = '年収（万円）';
   financeRow.querySelector('label[for="assets"]').textContent = '総資産（万円）';
+  const assetResults = document.createElement('section');
+  assetResults.id = 'inlineAssetResults';
+  assetResults.setAttribute('aria-label', '健康資産の試算結果');
+  assetResults.append(get('age80box'));
+  financeRow.after(assetResults);
+
   const assetHint = assets.querySelector('.asset-hint');
   assetHint.id = 'basicIncomeHint';
-  assetHint.textContent = '年収を入力すると試算結果が自動で表示されます。空欄で試算する場合は年収500万円・総資産0万円で計算します。総資産には貯蓄と投資の合計を入力します。';
-  const resultShortcut = document.createElement('a');
-  resultShortcut.id = 'assetResultShortcut';
-  resultShortcut.href = '#simulationResults';
-  resultShortcut.textContent = '資産の試算結果を見る ↓';
-  assetHint.after(resultShortcut);
+  assetHint.textContent = '年収を入力すると、この欄の下に試算結果が表示されます。空欄で試算する場合は年収500万円・総資産0万円で計算します。総資産には貯蓄と投資の合計を入力します。';
   const income = get('income');
+  income.setAttribute('aria-controls', assetResults.id);
   income.setAttribute('aria-describedby', assetHint.id);
   get('assets').setAttribute('aria-describedby', assetHint.id);
   income.removeAttribute('aria-description');
@@ -106,14 +108,9 @@
   });
 
   const body = document.body;
-  const previewHint = get('prerunMsg').querySelector('.pm-s');
-  const previewText = '年収を入力すると、資産推移のグラフと試算額がここに表示されます。';
   const update = window.updateAll;
   window.updateAll = function (...args) {
-    const assetMode = body.dataset.mode === 'asset';
-    if (assetMode && previewHint.textContent !== previewText) previewHint.textContent = previewText;
-
-    if (!assetMode || !body.classList.contains('pre-run') ||
+    if (body.dataset.mode !== 'asset' || !body.classList.contains('pre-run') ||
         income.value === '' || !income.validity.valid) {
       return update.apply(this, args);
     }

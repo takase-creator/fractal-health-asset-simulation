@@ -1,0 +1,98 @@
+@media screen {
+  body.message-first #step3 > .ph {
+    padding-block: 8px !important;
+  }
+
+  body.message-first #step3Contents > .pb {
+    padding-block: 4px 10px !important;
+  }
+
+  #step3 #improveTitle {
+    margin-bottom: 2px;
+  }
+
+  #step3 #improveSub {
+    margin-bottom: 6px;
+  }
+
+  #step3 #improveBox > .reviewed-note {
+    margin-block: 4px;
+  }
+
+  body.message-first #step3 #improveTry {
+    gap: 8px;
+    margin-block: 8px !important;
+    padding: 8px 12px !important;
+  }
+
+  #step3 #improveToggles {
+    gap: 6px;
+  }
+
+  #step3 .improve-chk {
+    min-height: 44px;
+    padding-block: 7px;
+  }
+
+  #step3 #impWeightRow {
+    padding-block: 7px;
+  }
+
+  #step3 .isr-head {
+    margin-bottom: 3px;
+  }
+
+  #step3 .isr-note {
+    margin-top: 3px;
+  }
+
+  body.message-first #step3 #selectedChanges {
+    margin-block: 9px 5px !important;
+    padding: 9px 12px !important;
+  }
+
+  #step3 #scenarioInputNote {
+    margin-block: 6px;
+  }
+
+  #step3 #scenarioRiskComparison {
+    margin-block: 8px;
+    padding: 10px 12px;
+  }
+
+  #step3 #scenarioRiskComparison p {
+    margin-bottom: 6px;
+  }
+
+  #step3 .scenario-risk-table :is(th, td) {
+    padding-block: 5px;
+  }
+
+  #step3 #improveResult {
+    margin-top: 8px;
+    padding-block: 10px;
+  }
+
+  body.message-first #step3 #roiBlock {
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+
+  #step3 #roiBlock :is(.roi-title, .roi-lead) {
+    margin-bottom: 5px;
+  }
+
+  body.message-first #step3 #roiBlock .roi-metrics {
+    margin-block: 5px;
+  }
+
+  body.message-first #step3 #roiBlock .roi-metrics > :is(.roi-per-session, .roi-headline-num) {
+    padding-block: 8px !important;
+  }
+}
+
+@media screen and (max-width: 700px) {
+  body.message-first #step3 .try-improve-btn {
+    margin-top: 6px;
+  }
+}

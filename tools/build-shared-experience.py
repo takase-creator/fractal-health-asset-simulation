@@ -26,6 +26,7 @@ h=h.replace('assets/min/body-palette-ui.js','assets/body-palette-ui.js',1)
 h=h.replace('ニップン様｜健康資産・健康年数シミュレーション | BODY PALETTE','健康資産・健康年数シミュレーション | BODY PALETTE')
 h=h.replace('株式会社ニップン様｜操作確認用','BODY PALETTE｜共通体験ページ').replace('公開期間は未設定です。アンケートの回答は送信・保存されません。','このページでは回答を送信・保存しません。回答の保存には、企業から案内された専用URLをご利用ください。')
 h=h.replace('aria-label="操作確認用のご案内"','aria-label="共通体験ページのご案内"')
+h=h.replace('この結果は印刷・画像保存して、受診時の参考資料としてお使いいただけます。','',1)
 h=h.replace('<head>','<head>\n<link rel="canonical" href="https://takase-creator.github.io/fractal-health-asset-simulation/health-asset-simulation.html">',1)
 for f in ['assets/message-first.js','assets/body-palette-ui.js']:
     digest=hashlib.sha256((root/f).read_bytes()).hexdigest()[:10]
@@ -93,10 +94,10 @@ if any(h.count(marker)!=1 for marker in (result_start,previous_comparison,asset_
 h=h.replace(result_start,research_comparison+'\n'+result_start,1)
 h=h.replace(previous_comparison,score_comparison,1)
 h=h.replace(asset_result_start,asset_result_start+asset_balance,1)
-for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css','assets/basic-input-flow.css'):
+for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css','assets/basic-input-flow.css','assets/shared-step-layout.css'):
     css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
-for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js'):
+for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js','assets/shared-step-layout.js'):
     js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
 for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)

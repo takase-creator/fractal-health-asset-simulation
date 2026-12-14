@@ -869,6 +869,105 @@ body.message-first #age80box .a80-main #a80diffBig[data-value-kind="number"] {
   }
 }
 </style>
+<style>@media screen {
+  body.message-first #step3 > .ph {
+    padding-block: 8px !important;
+  }
+
+  body.message-first #step3Contents > .pb {
+    padding-block: 4px 10px !important;
+  }
+
+  #step3 #improveTitle {
+    margin-bottom: 2px;
+  }
+
+  #step3 #improveSub {
+    margin-bottom: 6px;
+  }
+
+  #step3 #improveBox > .reviewed-note {
+    margin-block: 4px;
+  }
+
+  body.message-first #step3 #improveTry {
+    gap: 8px;
+    margin-block: 8px !important;
+    padding: 8px 12px !important;
+  }
+
+  #step3 #improveToggles {
+    gap: 6px;
+  }
+
+  #step3 .improve-chk {
+    min-height: 44px;
+    padding-block: 7px;
+  }
+
+  #step3 #impWeightRow {
+    padding-block: 7px;
+  }
+
+  #step3 .isr-head {
+    margin-bottom: 3px;
+  }
+
+  #step3 .isr-note {
+    margin-top: 3px;
+  }
+
+  body.message-first #step3 #selectedChanges {
+    margin-block: 9px 5px !important;
+    padding: 9px 12px !important;
+  }
+
+  #step3 #scenarioInputNote {
+    margin-block: 6px;
+  }
+
+  #step3 #scenarioRiskComparison {
+    margin-block: 8px;
+    padding: 10px 12px;
+  }
+
+  #step3 #scenarioRiskComparison p {
+    margin-bottom: 6px;
+  }
+
+  #step3 .scenario-risk-table :is(th, td) {
+    padding-block: 5px;
+  }
+
+  #step3 #improveResult {
+    margin-top: 8px;
+    padding-block: 10px;
+  }
+
+  body.message-first #step3 #roiBlock {
+    margin-top: 9px;
+    padding-top: 9px;
+  }
+
+  #step3 #roiBlock :is(.roi-title, .roi-lead) {
+    margin-bottom: 5px;
+  }
+
+  body.message-first #step3 #roiBlock .roi-metrics {
+    margin-block: 5px;
+  }
+
+  body.message-first #step3 #roiBlock .roi-metrics > :is(.roi-per-session, .roi-headline-num) {
+    padding-block: 8px !important;
+  }
+}
+
+@media screen and (max-width: 700px) {
+  body.message-first #step3 .try-improve-btn {
+    margin-top: 6px;
+  }
+}
+</style>
 </head>
 <body><aside class="nippn-review-note" aria-label="共通体験ページのご案内"><strong>BODY PALETTE｜保存用HTML</strong><p>回答は送信・保存しません。写真の読取エンジン等の取得には通信が必要です。</p></aside>
 
@@ -1555,7 +1654,7 @@ body.message-first #age80box .a80-main #a80diffBig[data-value-kind="number"] {
       </div>
         </div>
       </details>
-      <p class="exam-note">※受診方法・費用補助の詳細は、会社の健康管理担当または加入する健康保険組合の案内をご確認ください。この結果は印刷・画像保存して、受診時の参考資料としてお使いいただけます。</p>
+      <p class="exam-note">※受診方法・費用補助の詳細は、会社の健康管理担当または加入する健康保険組合の案内をご確認ください。</p>
     </div>
         <div class="next-plan-head aftercare-next"></div>
       </div>
@@ -2670,6 +2769,33 @@ return {parseDocument,mergeDocuments,defs,bounds};
   }
   window.addEventListener('hashchange', revealLocation);
   if (window.location.hash) requestAnimationFrame(revealLocation);
+})();
+</script>
+<script>(() => {
+  'use strict';
+
+  const layout = document.getElementById('layout');
+  const navigation = document.getElementById('stepNav');
+  const result = layout.querySelector('#p1 > .pb');
+  const saveActions = layout.querySelector('#nextPlan .share-actions');
+  if (saveActions) result.append(saveActions);
+
+  layout.addEventListener('click', event => {
+    if (!event.isTrusted) return;
+
+    // The disclosure's own handler has already opened the step.
+    const toggle = event.target.closest('.step-accordion-toggle[aria-expanded="true"]');
+    if (!toggle) return;
+
+    const step = toggle.closest('.step-accordion-section');
+    requestAnimationFrame(() => {
+      if (toggle.getAttribute('aria-expanded') !== 'true') return;
+
+      const stickyOffset = navigation.offsetHeight + 8;
+      const top = window.scrollY + step.getBoundingClientRect().top - stickyOffset;
+      window.scrollTo({ top, behavior: 'instant' });
+    });
+  });
 })();
 </script>
 </body>

@@ -1,3 +1,170 @@
+#riskRows :is(.risk-score, .bar),
+#improveResult .ir-item:has(#impRiskScore),
+#step3 .sc-risk-badge {
+  display: none !important;
+}
+
+@media screen {
+  body.message-first #age80box {
+    padding: 10px 12px !important;
+  }
+
+  #age80box .asset-result-metrics {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 3px;
+  }
+
+  #age80box .current-asset-result,
+  #age80box .asset-result-metrics > .a80-main {
+    padding: 0 8px;
+    margin: 0;
+    border: 0;
+  }
+
+  #age80box .current-asset-result {
+    border-inline-end: 1px solid #dfcbd4;
+    color: #164f4a;
+    font-weight: 700;
+  }
+
+  #age80box :is(.current-asset-result > div, #a80mainLabel) {
+    margin: 0;
+    line-height: 1.4;
+    font-size: clamp(.75rem, 1.6vw, .9rem);
+    overflow-wrap: anywhere;
+  }
+
+  body.message-first #age80box .asset-result-metrics :is(#currentAsset80, #a80diffBig) {
+    display: block;
+    margin: 5px 0 0 !important;
+    font-size: clamp(1.25rem, 4.8vw, 2.35rem) !important;
+    font-weight: 800 !important;
+    line-height: 1.15 !important;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+
+  #age80box .asset-result-notes {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin-top: 8px;
+  }
+
+  body.message-first #age80box .asset-result-notes > * {
+    margin: 0 !important;
+    font-size: .75rem;
+    line-height: 1.6 !important;
+  }
+
+  body.message-first #age80box .a80-calc {
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+  }
+
+  body.message-first #p1 > .pb > .graph-wrap {
+    margin-top: 0 !important;
+  }
+
+  .life-screening {
+    margin: 0 0 14px;
+    padding: 14px 16px;
+    border: 1px solid #c9dfdb;
+    border-inline-start: 3px solid #247a72;
+    background: #f5faf9;
+    color: #24453f;
+    font-size: .88rem;
+    line-height: 1.55;
+  }
+
+  .life-screening h3 {
+    margin: 0 0 4px;
+    font-size: 1.05rem;
+  }
+
+  .life-screening p {
+    margin: 0;
+  }
+
+  .life-screening-findings {
+    margin: 8px 0;
+  }
+
+  .life-screening-findings > div {
+    display: grid;
+    grid-template-columns: minmax(12rem, 23%) minmax(0, 1fr);
+    gap: 3px 12px;
+    padding-block: 5px;
+    border-top: 1px solid #d7e6e2;
+  }
+
+  .life-screening-findings dt {
+    font-weight: 700;
+  }
+
+  .life-screening-findings dd {
+    margin: 0;
+  }
+
+  .life-screening-findings dd span {
+    display: inline-block;
+  }
+
+  .life-screening-stale,
+  .life-screening-notices {
+    color: #81334d;
+    font-weight: 700;
+  }
+
+  .life-screening-notices p {
+    margin: 5px 0;
+  }
+
+  .life-screening a {
+    display: inline-block;
+    margin-top: 5px;
+    color: #13665c;
+    text-decoration: underline;
+    font-weight: 700;
+  }
+
+  body[data-mode="lifespan"] #screeningNotices {
+    display: none;
+  }
+
+  #riskTitle {
+    scroll-margin-top: 88px;
+  }
+
+  body.message-first #riskRows .risk-row-main {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 5px 8px;
+  }
+
+  body.message-first #riskRows .risk-row-main .risk-lv {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+
+@media screen and (max-width: 640px) {
+  .life-screening-findings > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  body.message-first #riskRows .risk-row-main .risk-lv {
+    grid-column: 1;
+    grid-row: 2;
+  }
+}
+
+#reportA4 .ra-risk2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 @media screen {
   body.message-first #step3 > .ph {
     padding-block: 8px !important;
@@ -53,19 +220,6 @@
 
   #step3 #scenarioInputNote {
     margin-block: 6px;
-  }
-
-  #step3 #scenarioRiskComparison {
-    margin-block: 8px;
-    padding: 10px 12px;
-  }
-
-  #step3 #scenarioRiskComparison p {
-    margin-bottom: 6px;
-  }
-
-  #step3 .scenario-risk-table :is(th, td) {
-    padding-block: 5px;
   }
 
   #step3 #improveResult {

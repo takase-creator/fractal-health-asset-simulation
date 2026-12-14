@@ -42,14 +42,10 @@ research_comparison = '''
     <section class="habit-comparison" id="habitComparison" aria-labelledby="habitComparisonTitle">
       <h3 id="habitComparisonTitle">今の習慣を変えたら？</h3>
       <div class="habit-comparison-actions" role="group" aria-label="比べたい習慣">
-        <button type="button" data-habit-scenario="exercise" aria-controls="habitScenarioPreview habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
-        <button type="button" data-habit-scenario="smoking" aria-controls="habitScenarioPreview habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
+        <button type="button" data-habit-scenario="exercise" aria-controls="habitComparisonOutput" aria-pressed="false">運動を増やしたら</button>
+        <button type="button" data-habit-scenario="smoking" aria-controls="habitComparisonOutput" aria-pressed="false">タバコをやめたら</button>
       </div>
       <p class="habit-comparison-context" id="habitScenarioNote" role="status" hidden></p>
-      <div class="habit-scenario-preview" id="habitScenarioPreview" hidden>
-        <div role="status">総合参考点 <strong></strong><p></p></div>
-        <a href="#scenarioRiskComparison">6領域の内訳・条件を見る →</a>
-      </div>
       <div class="habit-comparison-output" id="habitComparisonOutput" aria-live="polite" hidden>
         <dl class="habit-comparison-habits">
           <div><dt>今の習慣（入力）</dt><dd data-field="current"></dd></div>
@@ -69,24 +65,6 @@ research_comparison = '''
       </div>
     </section>
 '''
-previous_comparison = '''      <div class="improve-result" id="improveResult" style="display:none">
-        <div class="ir-item">
-          <div class="ir-label" id="impRiskLabel">総合疾患リスクスコア</div>
-          <div class="ir-val small" id="impRiskScore">--</div>
-        </div>'''
-score_comparison = '''      <section class="scenario-risk-comparison" id="scenarioRiskComparison" aria-labelledby="scenarioRiskComparisonTitle" hidden>
-        <h3 id="scenarioRiskComparisonTitle">リスクの参考点を比べる</h3>
-        <p>入力値と選んだ生活習慣に基づく独自の0〜100点です。発症確率や健診値の変化は予測できません。</p>
-        <div class="scenario-risk-total">
-          <div><strong>総合点</strong><small id="impRiskLabel">独自参考ポイント</small></div>
-          <strong id="impRiskScore" aria-live="polite">--</strong>
-        </div>
-        <table class="scenario-risk-table">
-          <thead><tr><th scope="col">領域</th><th scope="col">現在</th><th scope="col">変更後</th></tr></thead>
-          <tbody></tbody>
-        </table>
-      </section>
-      <div class="improve-result" id="improveResult" style="display:none">'''
 result_start = '    <div class="print-title">健康資産シミュレーション｜参考試算結果</div>'
 asset_result_start = '    <div class="age80-box mode-asset-only" id="age80box">'
 asset_balance = '''
@@ -94,10 +72,9 @@ asset_balance = '''
         <div>80歳時点の資産額（現在の条件）</div>
         <strong id="currentAsset80">--</strong>
       </div>'''
-if any(h.count(marker)!=1 for marker in (result_start,previous_comparison,asset_result_start)):
+if any(h.count(marker)!=1 for marker in (result_start,asset_result_start)):
     raise ValueError('Could not find the shared result comparison insertion points')
 h=h.replace(result_start,research_comparison+'\n'+result_start,1)
-h=h.replace(previous_comparison,score_comparison,1)
 h=h.replace(asset_result_start,asset_result_start+asset_balance,1)
 for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css','assets/basic-input-flow.css','assets/shared-step-layout.css'):
     css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]

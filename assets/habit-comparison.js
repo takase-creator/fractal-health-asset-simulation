@@ -2,10 +2,9 @@
   'use strict';
 
   const panel = document.getElementById('habitComparison');
-  const scoreComparison = document.getElementById('scenarioRiskComparison');
   const exerciseInput = document.getElementById('habit');
   const smokingInput = document.getElementById('smoking');
-  if (!panel || !scoreComparison || !exerciseInput || !smokingInput) return;
+  if (!panel || !exerciseInput || !smokingInput) return;
 
   // Garcia et al. (2023), Table 1. Non-occupational activity vs 0 mMET-h/week.
   // Minutes express the three published doses at 3.5 mMET (e.g. brisk walking).
@@ -21,7 +20,6 @@
     smoking: document.getElementById('impQuitSmoke'),
   };
   const scenarioNote = document.getElementById('habitScenarioNote');
-  const scenarioPreview = document.getElementById('habitScenarioPreview');
   const balance = document.getElementById('currentAsset80');
   let selected = '';
 
@@ -94,43 +92,13 @@
   });
 
   const renderExperience = window.renderExperience;
-  const scoreRows = scoreComparison.querySelector('tbody');
-  const riskCards = document.getElementById('riskRows');
-  document.getElementById('selectedChanges').before(scoreComparison);
   window.renderExperience = function (state, simulation, alternative, overrides) {
     renderExperience(state, simulation, alternative, overrides);
     const amount = simulation.red80;
     balance.textContent = (amount < 0 ? '−' : '') + fmt(Math.abs(amount));
-    scenarioPreview.hidden = !alternative;
-    scoreComparison.hidden = !alternative;
-    scoreRows.replaceChildren();
-    if (!alternative) return;
-
-    scenarioPreview.querySelector('strong').textContent = `${state.medScore}点 → ${alternative.medScore}点`;
-    scenarioPreview.querySelector('p').textContent = describeScenarioChanges(
-      state, overrides, Number(document.getElementById('weight').value)
-    ).join(' ／ ');
-
-    RISK_LABELS.forEach(([label, key], index) => {
-      const current = state.risks[key];
-      const changed = alternative.risks[key];
-      const row = scoreRows.insertRow();
-      const heading = document.createElement('th');
-      heading.scope = 'row';
-      heading.textContent = label.replace(/リスク$/, '');
-      row.append(heading);
-      row.insertCell().textContent = current;
-      row.insertCell().textContent = changed;
-
-      const comparison = document.createElement('p');
-      comparison.className = 'risk-scenario-note';
-      comparison.textContent = `条件変更後の参考点 ${changed}/100`;
-      riskCards.children[index].append(comparison);
-    });
   };
 
-  // Put the balance before the cost difference and keep the choices above the graph.
-  document.querySelector('#p1 > .pb')?.prepend(document.getElementById('age80box'), panel);
+  document.getElementById('lifespanResult').after(panel);
   document.getElementById('chart').setAttribute(
     'aria-label', '現在の年齢から80歳までの資産推移を比較する参考グラフ。比較金額と計算条件は結果画面で確認できます。'
   );

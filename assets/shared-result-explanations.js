@@ -3,6 +3,20 @@
 
   const get = id => document.getElementById(id);
 
+  const balance = get('currentAsset80').parentElement;
+  const difference = get('a80diffBig').parentElement;
+  const assetMetrics = document.createElement('div');
+  assetMetrics.className = 'asset-result-metrics';
+  balance.before(assetMetrics);
+  assetMetrics.append(balance, difference);
+  const assetNotes = document.createElement('div');
+  assetNotes.className = 'asset-result-notes';
+  const assumption = get('a80mainSub');
+  assetMetrics.after(assetNotes);
+  assetNotes.append(get('assetDifferenceBasis'), assumption);
+  const assetSource = document.querySelector('.number-source-link:has(a[href="#assetBasis"])');
+  if (assetSource) assetNotes.append(assetSource);
+
   // Explain the study's comparison before showing the difference in years.
   const lifespan = get('lifespanResult');
   const lifeMain = lifespan.querySelector('.life-main');
@@ -13,7 +27,7 @@
   lifeLabels[0].textContent = '4〜5項目に当てはまった人';
   lifeLabels[1].textContent = '0項目だった人';
   get('modeLife').querySelector('.mode-d').textContent =
-    '50歳から、主な3つの病気を発症せずに過ごす年数を、米国の研究結果で見ます。';
+    '入力した健診値の確認事項と、主な3つの病気を発症せずに過ごす年数の研究結果を見ます。';
 
   const renderLifespan = window.renderLifespan;
   window.renderLifespan = function (state, alternative) {
@@ -26,13 +40,75 @@
   };
 
   const riskRows = get('riskRows');
-  const scoreLink = document.querySelector('.number-source-link:has(a[href="#scoreBasis"])');
-  const scoreNote = get('riskTitle').parentElement.querySelector('.reviewed-note');
-  scoreNote.textContent = '参考点は独自の目安です。発症確率を示す数値ではありません。';
+  const riskArea = get('riskTitle').parentElement;
+  riskArea.querySelector('.reviewed-note').textContent =
+    '入力した健診値を公的な判定値と照合します。受診の判断は、健診票の判定や受診案内を確認してください。';
+  riskArea.querySelector('.risk-disclaimer')?.remove();
+  riskArea.querySelector('.number-source-link:has(a[href="#scoreBasis"])')?.remove();
   const repeatedNote = riskRows.previousElementSibling;
   if (repeatedNote.matches('.risk-reference')) repeatedNote.remove();
-  riskRows.after(scoreNote, scoreLink);
-  scoreLink.querySelector('a').textContent = '参考スコアの根拠 →';
+  get('cigCountField').querySelector('.subnote').remove();
+  get('raRisks').parentElement.remove();
+  const reportBasis = document.querySelector('.ra-basis-grid');
+  reportBasis.children[1].innerHTML = '<strong>健診値</strong>入力値と基準範囲を併記しています。';
+  document.querySelector('.ra-basis-title').textContent = '健診値・研究データ・試算の見方';
+  const publishedBasis = document.querySelector('.basis-guide dl > div:nth-child(2)');
+  publishedBasis.querySelector('dt').textContent = '健診判定値';
+  publishedBasis.querySelector('dd').textContent = '入力した健診値を公的な判定値と照合します。';
+
+  const screening = document.createElement('section');
+  screening.className = 'life-screening mode-life-only';
+  screening.setAttribute('aria-labelledby', 'lifeScreeningTitle');
+  screening.innerHTML = `
+    <h3 id="lifeScreeningTitle">健診結果で確認する項目</h3>
+    <p class="life-screening-stale" hidden>入力にエラーがあります。直前の有効な入力結果を表示しています。</p>
+    <p class="life-screening-status"></p>
+    <dl class="life-screening-findings" hidden></dl>
+    <div class="life-screening-notices"></div>
+    <a href="#riskTitle">6領域の健診値・確認事項を見る ↓</a>`;
+  lifespan.before(screening);
+  const screeningStale = screening.querySelector('.life-screening-stale');
+  const screeningStatus = screening.querySelector('.life-screening-status');
+  const screeningFindings = screening.querySelector('.life-screening-findings');
+  const screeningNotices = screening.querySelector('.life-screening-notices');
+
+  function renderScreening() {
+    const values = Object.fromEntries(Object.keys(BPClinical.rules).map(id => [id, n(id)]));
+    const checks = BPClinical.evaluate(values, get('fastingCondition').value);
+    const items = Object.values(checks.items);
+    const groups = [
+      ['受診の目安（受診勧奨判定値）', items.filter(item => item.level === 'high')],
+      ['保健指導の目安（保健指導判定値）', items.filter(item => item.level === 'mid')],
+      ['採血条件の確認が必要', items.filter(item => item.level === 'unknown' && item.conditionUnknown)],
+    ];
+    screeningFindings.replaceChildren();
+    for (const [label, found] of groups) {
+      if (!found.length) continue;
+      const row = document.createElement('div');
+      const heading = document.createElement('dt');
+      heading.textContent = label;
+      const reading = document.createElement('dd');
+      found.forEach((item, index) => {
+        const value = document.createElement('span');
+        value.textContent = `${item.label} ${item.value}${item.unit}`;
+        if (index) reading.append(' ／ ');
+        reading.append(value);
+      });
+      row.append(heading, reading);
+      screeningFindings.append(row);
+    }
+    screeningFindings.hidden = !screeningFindings.childElementCount;
+    if (items.every(item => item.value === null)) {
+      screeningStatus.textContent = '判定値と照合できる健診値が未入力です。分かる項目だけ入力すると、確認事項を表示します。';
+    } else if (screeningFindings.hidden) {
+      screeningStatus.textContent = '入力した健診値の範囲では、受診勧奨・保健指導の判定値に該当した項目はありません。未入力の項目は評価できません。';
+    } else {
+      screeningStatus.textContent = '入力した値のうち、健診票や受診案内で確認したい項目です。未入力の項目は評価できません。';
+    }
+    screeningNotices.replaceChildren(...checks.notices.map(text =>
+      Object.assign(document.createElement('p'), { textContent: text })
+    ));
+  }
 
   const smoking = get('smoking');
   const quit = get('impQuitSmoke');
@@ -105,6 +181,7 @@
   const renderReviewed = window.renderReviewedModel;
   window.renderReviewedModel = function (state, simulation, alternative) {
     renderReviewed(state, simulation, alternative);
+    if (document.body.dataset.mode === 'lifespan') renderScreening();
     const past = smoking.value === 'past';
     const current = smoking.value === 'current';
     const yearly = yearlyCost();
@@ -119,7 +196,7 @@
       const continued = projectContinuedSmoking(state.age).arr.at(-1);
       result.textContent = `禁煙前と同じ支出を続けた場合に比べ、年間${annualYen}円の支出差。80歳時点の資産差は${money(simulation.red80 - continued)}です。`;
       graphNote.textContent = alternative
-        ? '喫煙を続けていた場合との差は、上の「たばこ代」の欄で確認できます。'
+        ? '喫煙を続けていた場合との差は、「今の習慣を変えたら？」のたばこ代の欄で確認できます。'
         : '現在の条件は禁煙継続、緑線は禁煙前と同じたばこ代が続いた場合です。';
       if (!alternative) {
         const legend = get('legendImproved');
@@ -127,7 +204,7 @@
         legend.textContent = '喫煙を続けていた場合（緑）';
       }
     } else if (past) {
-      graphNote.textContent = '現在の試算ではたばこ代は0円です。上の欄に禁煙前のたばこ代を入力すると、喫煙を続けていた場合との差を確認できます。';
+      graphNote.textContent = '現在の試算ではたばこ代は0円です。「今の習慣を変えたら？」に禁煙前のたばこ代を入力すると、喫煙を続けていた場合との差を確認できます。';
     } else if (current && yearly > 0) {
       graphNote.textContent = quit.checked
         ? `緑線は、年間${annualYen}円のたばこ代がかからなくなる条件です。`
@@ -137,7 +214,7 @@
         result.textContent = `たばこ代の支出が年間${annualYen}円減る仮定です。現在と変更後の費用条件による80歳時点の資産差は${money(changed - simulation.red80)}です。`;
       }
     } else if (current) {
-      graphNote.textContent = '禁煙による支出差を反映するには、上の「たばこ代（月額）」を入力してください。';
+      graphNote.textContent = '禁煙による支出差は、「今の習慣を変えたら？」で入力するたばこ代（月額）から計算します。';
     }
   };
 
@@ -145,7 +222,9 @@
   window.updateAll = function (...args) {
     tobacco.hidden = smoking.value === 'never';
     cost.disabled = tobacco.hidden || document.body.dataset.mode === 'lifespan';
-    return update.apply(this, args);
+    const valid = update.apply(this, args);
+    screeningStale.hidden = valid !== false;
+    return valid;
   };
   cost.addEventListener('input', () => updateAll());
   get('resetFormBtn').addEventListener('click', () => { cost.value = ''; }, { capture: true });

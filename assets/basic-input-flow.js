@@ -71,6 +71,20 @@
   manual.querySelector(':scope > .subnote').hidden = true;
   manual.after(get('precisionMeter'));
 
+  const bloodSugar = get('hba1c').closest('.field').parentElement;
+  bloodSugar.previousElementSibling.lastChild.replaceWith('血糖・採血条件');
+  const fastingField = get('fastingCondition').closest('.field');
+  fastingField.classList.add('checkup-fasting');
+  bloodSugar.append(fastingField);
+
+  const bloodPressure = get('sbp').closest('.field').parentElement;
+  get('metsBanner').before(bloodPressure.previousElementSibling, bloodPressure);
+
+  for (const row of manual.querySelectorAll(':scope > :is(.fg2, .fg3)')) {
+    row.classList.remove('fg2', 'fg3');
+    row.classList.add('checkup-grid');
+  }
+
   const reset = get('resetFormBtn');
   get('runBtn').after(reset.parentElement);
   reset.addEventListener('click', () => {

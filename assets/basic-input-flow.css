@@ -41,6 +41,22 @@
   margin-bottom: 6px;
 }
 
+#step2Section #advancedInputs > .checkup-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px 10px;
+}
+
+#step2Section #advancedInputs .checkup-grid :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+
+#step2Section #advancedInputs .checkup-grid select {
+  padding-block: 7px;
+}
+
 #step2Section .compact-finance-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
@@ -87,6 +103,16 @@
   margin: 5px 0;
   font-size: .83rem;
   line-height: 1.65;
+}
+
+@media (max-width: 600px) {
+  #step2Section #advancedInputs > .checkup-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #step2Section #advancedInputs .checkup-fasting {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (max-width: 480px) {

@@ -1545,7 +1545,7 @@ body[data-mode="asset"] #prerunMsg {
       </div>
     </div>
 
-    <details class="mode-asset-only model-note" id="economicAssumptions" open><summary>資産グラフの費用条件を設定する</summary><p><strong>健診値から医療費は算出しません。</strong>追加費用・収入減は、ご自身の見積りや比較したい仮定を入れてください。未入力は0として描画しますが、費用ゼロ・健康という判定ではありません。変更後の費用は生活習慣を選ぶだけでは自動で減りません。</p><div class="fg2"><div class="field"><label for="currentCostAssumption">現在条件の年間追加費用（万円）</label><input id="currentCostAssumption" type="number" min="0" max="1000" step="0.1" value="0"></div><div class="field"><label for="changedCostAssumption">変更後の年間追加費用（万円）</label><input id="changedCostAssumption" type="number" min="0" max="1000" step="0.1" value="0"></div><div class="field"><label for="exerciseCostAssumption">変更後の年間運動費用（万円）</label><input id="exerciseCostAssumption" type="number" min="0" max="1000" step="0.1" value="0"></div><div class="field"><label for="incomeLossAssumption">現在条件の年間収入減（%）</label><input id="incomeLossAssumption" type="number" min="0" max="100" step="1" value="0"></div><div class="field"><label for="changedLossAssumption">変更後の年間収入減（%）</label><input id="changedLossAssumption" type="number" min="0" max="100" step="1" value="0"></div><div class="field"><label for="savingAssumption">年収のうち資産に回す割合（%）</label><input id="savingAssumption" type="number" min="0" max="100" step="1" value="10"></div><div class="field"><label for="retireAssumption">退職・年金への切替年齢</label><input id="retireAssumption" type="number" min="0" max="80" step="1" value="65"></div><div class="field"><label for="pensionAssumption">退職後の年間手取り収入（万円）</label><input id="pensionAssumption" type="number" min="0" max="10000" step="1" value="180"></div><div class="field"><label for="livingAssumption">退職後の年間生活費（万円）</label><input id="livingAssumption" type="number" min="0" max="10000" step="1" value="180"></div><div class="field"><label for="returnAssumption">年間運用利回り（%）</label><input id="returnAssumption" type="number" min="0" max="10" step="0.1" value="3"></div></div><input id="medicalShare" type="hidden" value="100"><p>追加費用は医療費などの<strong>本人負担額</strong>。通常の生活費との重複を除いて入力します。初期の年収500万円・退職後収入180万円・生活費180万円・貯蓄10%・利回り3%は統計の平均ではなく、変更できる説明用の仮定です。税・物価・給付・借入利息は自動計算しません。</p><button type="button" id="financialExample">費用の仮例を入れて試す</button><p id="financialExampleNote" hidden>費用の仮例：現在20万円/年 → 変更後10万円/年、運動費3万円/年。医療効果や実績に基づく金額ではありません。</p></details>
+    <details class="mode-asset-only model-note" id="economicAssumptions"><summary>資産グラフの費用条件を設定する</summary><p><strong>健診値から医療費は算出しません。</strong>追加費用・収入減は、ご自身の見積りや比較したい仮定を入れてください。未入力は0として描画しますが、費用ゼロ・健康という判定ではありません。変更後の費用は生活習慣を選ぶだけでは自動で減りません。</p><div class="fg2"><div class="field"><label for="currentCostAssumption">現在条件の年間追加費用（万円）</label><input id="currentCostAssumption" type="number" min="0" max="1000" step="0.1" value="20" placeholder="0"></div><div class="field"><label for="changedCostAssumption">変更後の年間追加費用（万円）</label><input id="changedCostAssumption" type="number" min="0" max="1000" step="0.1" value="10" placeholder="0"></div><div class="field"><label for="exerciseCostAssumption">変更後の年間運動費用（万円）</label><input id="exerciseCostAssumption" type="number" min="0" max="1000" step="0.1" value="3" placeholder="0"></div><div class="field"><label for="incomeLossAssumption">現在条件の年間収入減（%）</label><input id="incomeLossAssumption" type="number" min="0" max="100" step="1" value="0"></div><div class="field"><label for="changedLossAssumption">変更後の年間収入減（%）</label><input id="changedLossAssumption" type="number" min="0" max="100" step="1" value="0"></div><div class="field"><label for="savingAssumption">年収のうち資産に回す割合（%）</label><input id="savingAssumption" type="number" min="0" max="100" step="1" value="10"></div><div class="field"><label for="retireAssumption">退職・年金への切替年齢</label><input id="retireAssumption" type="number" min="0" max="80" step="1" value="65"></div><div class="field"><label for="pensionAssumption">退職後の年間手取り収入（万円）</label><input id="pensionAssumption" type="number" min="0" max="10000" step="1" value="180"></div><div class="field"><label for="livingAssumption">退職後の年間生活費（万円）</label><input id="livingAssumption" type="number" min="0" max="10000" step="1" value="180"></div><div class="field"><label for="returnAssumption">年間運用利回り（%）</label><input id="returnAssumption" type="number" min="0" max="10" step="0.1" value="3"></div></div><input id="medicalShare" type="hidden" value="100"><p>追加費用は医療費などの<strong>本人負担額</strong>。通常の生活費との重複を除いて入力します。初期の年収500万円・退職後収入180万円・生活費180万円・貯蓄10%・利回り3%は統計の平均ではなく、変更できる説明用の仮定です。税・物価・給付・借入利息は自動計算しません。</p><button type="button" id="financialExample">追加費用・運動費を仮の値に戻す</button><p id="financialExampleNote" hidden>費用の仮例：現在20万円/年 → 変更後10万円/年、運動費3万円/年。医療効果や実績に基づく金額ではありません。</p></details>
     <div class="demo-bar">
       <button type="button" class="db-reset" id="resetFormBtn">↺ リセット（最初から）</button>
       <button type="button" id="demoFillBtn" style="display:none">▶ デモ用サンプルを入力</button>
@@ -2662,7 +2662,7 @@ return {parseDocument,mergeDocuments,defs,bounds};
 
   const assetHint = assets.querySelector('.asset-hint');
   assetHint.id = 'basicIncomeHint';
-  assetHint.textContent = '年収を入力すると、この欄の下に試算結果が表示されます。空欄で試算する場合は年収500万円・総資産0万円で計算します。総資産には貯蓄と投資の合計を入力します。';
+  assetHint.textContent = '年収を入力すると、この欄の下に試算結果が表示されます。仮の費用は「費用の詳細」で変更できます。年収・総資産が空欄の場合は、それぞれ500万円・0万円で試算します。総資産には貯蓄と投資の合計を入力します。';
   const income = get('income');
   income.setAttribute('aria-controls', assetResults.id);
   income.setAttribute('aria-describedby', assetHint.id);
@@ -2675,7 +2675,7 @@ return {parseDocument,mergeDocuments,defs,bounds};
   finances.classList.add('compact-finances');
   finances.open = false;
   finances.querySelectorAll('input[type="number"]').forEach(field => {
-    field.placeholder = field.defaultValue;
+    if (!field.placeholder) field.placeholder = field.defaultValue;
   });
   financeButton.addEventListener('click', () => { finances.open = !finances.open; });
   finances.addEventListener('toggle', () => {
@@ -2971,7 +2971,7 @@ return {parseDocument,mergeDocuments,defs,bounds};
   }
   OTHER_VALIDATED_FIELDS.push(cost.id);
   get('economicAssumptions').querySelector('p').textContent =
-    '健診値から医療費は推計しません。比べたい追加費用や収入減を入力してください。たばこ代は、結果の「今の習慣を変えたら？」に入力した金額を別途反映します。';
+    '初期値は試算用の仮の数字です。ご自身の費用や収入減に合わせて変更できます。費用欄を空欄にすると0万円で試算します。たばこ代は「今の習慣を変えたら？」に入力した金額を反映します。';
   for (const id of ['currentCostAssumption', 'changedCostAssumption']) {
     const label = document.querySelector(`label[for="${id}"]`);
     label.textContent = label.textContent.replace('（万円）', '（万円、たばこ代を除く）');

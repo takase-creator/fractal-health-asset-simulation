@@ -217,7 +217,7 @@
   }
   OTHER_VALIDATED_FIELDS.push(cost.id);
   get('economicAssumptions').querySelector('p').textContent =
-    '健診値から医療費は推計しません。比べたい追加費用や収入減を入力してください。たばこ代は、結果の「今の習慣を変えたら？」に入力した金額を別途反映します。';
+    '初期値は試算用の仮の数字です。ご自身の費用や収入減に合わせて変更できます。費用欄を空欄にすると0万円で試算します。たばこ代は「今の習慣を変えたら？」に入力した金額を反映します。';
   for (const id of ['currentCostAssumption', 'changedCostAssumption']) {
     const label = document.querySelector(`label[for="${id}"]`);
     label.textContent = label.textContent.replace('（万円）', '（万円、たばこ代を除く）');

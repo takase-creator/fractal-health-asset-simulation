@@ -38,7 +38,7 @@
 
   const assetHint = assets.querySelector('.asset-hint');
   assetHint.id = 'basicIncomeHint';
-  assetHint.textContent = '年収を入力すると、この欄の下に試算結果が表示されます。空欄で試算する場合は年収500万円・総資産0万円で計算します。総資産には貯蓄と投資の合計を入力します。';
+  assetHint.textContent = '年収を入力すると、この欄の下に試算結果が表示されます。仮の費用は「費用の詳細」で変更できます。年収・総資産が空欄の場合は、それぞれ500万円・0万円で試算します。総資産には貯蓄と投資の合計を入力します。';
   const income = get('income');
   income.setAttribute('aria-controls', assetResults.id);
   income.setAttribute('aria-describedby', assetHint.id);
@@ -51,7 +51,7 @@
   finances.classList.add('compact-finances');
   finances.open = false;
   finances.querySelectorAll('input[type="number"]').forEach(field => {
-    field.placeholder = field.defaultValue;
+    if (!field.placeholder) field.placeholder = field.defaultValue;
   });
   financeButton.addEventListener('click', () => { finances.open = !finances.open; });
   finances.addEventListener('toggle', () => {

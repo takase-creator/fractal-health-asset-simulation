@@ -33,6 +33,17 @@ h=h.replace(
 )
 h=h.replace('この結果は印刷・画像保存して、受診時の参考資料としてお使いいただけます。','',1)
 h=h.replace('<head>','<head>\n<link rel="canonical" href="https://takase-creator.github.io/fractal-health-asset-simulation/health-asset-simulation.html">',1)
+# The common simulator starts with the example costs already applied.
+h=h.replace('id="economicAssumptions" open>', 'id="economicAssumptions">', 1)
+for field, amount in {
+    'currentCostAssumption': 20,
+    'changedCostAssumption': 10,
+    'exerciseCostAssumption': 3,
+}.items():
+    h, count = re.subn(rf'(<input id="{field}"[^>]*\bvalue=")0(")', rf'\g<1>{amount}\2 placeholder="0"', h)
+    if count != 1:
+        raise ValueError(f'Could not set the common default for {field}')
+h=h.replace('費用の仮例を入れて試す', '追加費用・運動費を仮の値に戻す', 1)
 for f in ['assets/message-first.js','assets/body-palette-ui.js']:
     digest=hashlib.sha256((root/f).read_bytes()).hexdigest()[:10]
     h=re.sub(re.escape(f)+r'\?v=[a-f0-9]+',f+'?v='+digest,h)

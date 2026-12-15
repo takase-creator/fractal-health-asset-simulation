@@ -1,6 +1,9 @@
 /* Reviewed 2026-11-26: no conversion from screening values / custom points to money or personal lifespan. */
 (function(root){'use strict';
- function project(a,startAge,mode){
+ function monthsInYear(age,eventAge,duration){
+  return age<eventAge?0:Math.max(0,Math.min(12,duration-(age-eventAge)*12));
+ }
+ function project(a,startAge,mode,event){
   let asset=a.assets,cumulativeMed=0,cumulativePT=0;const arr=[];
   const cost=mode==='baseline'?0:mode==='changed'?a.changedCost+a.exerciseCost:a.cost;
   const loss=mode==='baseline'?0:mode==='changed'?a.changedLoss:a.loss;
@@ -10,9 +13,11 @@
    const income=working?a.income:a.pension;
    const incomeLoss=working?income*loss:0;
    const saving=working?income*a.saving-incomeLoss-cost:income-a.living-cost;
+   const eventCost=event?event.costPerMonth*monthsInYear(age,event.age,event.costMonths):0;
+   const eventLoss=event?event.lossPerMonth*monthsInYear(age,event.age,event.lossMonths):0;
    // A negative balance represents a funding shortfall; do not assume investments earn on debt.
-   asset+=Math.max(0,asset)*a.rate+saving;
-   cumulativeMed+=cost;cumulativePT+=incomeLoss;
+   asset+=Math.max(0,asset)*a.rate+saving-eventCost-eventLoss;
+   cumulativeMed+=cost+eventCost;cumulativePT+=incomeLoss+eventLoss;
   }
   return {arr,cumulativeMed,cumulativePT,ptLossRate:loss,mMult:1};
  }

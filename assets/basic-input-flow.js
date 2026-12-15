@@ -80,7 +80,7 @@
   manual.after(get('precisionMeter'));
 
   const bloodSugar = get('hba1c').closest('.field').parentElement;
-  bloodSugar.previousElementSibling.lastChild.replaceWith('血糖・採血条件');
+  bloodSugar.previousElementSibling.lastChild.replaceWith('血糖（糖尿病に関連）・採血条件');
   const fastingField = get('fastingCondition').closest('.field');
   fastingField.classList.add('checkup-fasting');
   bloodSugar.append(fastingField);

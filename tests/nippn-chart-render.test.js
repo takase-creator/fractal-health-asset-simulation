@@ -5,4 +5,7 @@ const cv={parentElement:{get clientWidth(){return width}},style:{},getContext:()
 sandbox.drawChart([40,60,65,80],[100,200,180,150],[100,150,50,-20],40,null);assert.equal(cv.height,460);assert.equal(cv.width,702);assert(lines>8);
 const before={w:cv.width,h:cv.height};width=0;sandbox.drawChart([40,80],[10,20],[10,0],40,null);assert.deepEqual({w:cv.width,h:cv.height},before,'Closing the section must preserve chart pixels');
 width=390;sandbox.drawChart([40,80],[10,20],[10,0],40,null);assert.equal(cv.width,780);assert.equal(cv.style.height,'230px');
+sandbox.drawChart([40,80],[10,20],[10,0],40,[10,25],[10,-80]);
+assert.deepEqual(Array.from(vm.runInContext('chartRenderSnapshot[5]',sandbox)),[10,-80],'Temporary series must survive redraws');
+assert.equal(ctx.strokeStyle,'#74449a','Draw the additional series without replacing the existing comparisons');
 console.log('PASS: readable mobile canvas size, populated curves, hidden-panel preservation and redraw geometry.');

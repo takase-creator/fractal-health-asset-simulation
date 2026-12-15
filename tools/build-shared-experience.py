@@ -44,6 +44,9 @@ for field, amount in {
     if count != 1:
         raise ValueError(f'Could not set the common default for {field}')
 h=h.replace('費用の仮例を入れて試す', '追加費用・運動費を仮の値に戻す', 1)
+for f in ('assets/reviewed-model.js', 'assets/min/simulator-core.js'):
+    digest=hashlib.sha256((root/f).read_bytes()).hexdigest()[:10]
+    h=re.sub(r'(src="'+re.escape(f)+r')(?:\?v=[a-f0-9]+)?"',rf'\g<1>?v={digest}"',h)
 for f in ['assets/message-first.js','assets/body-palette-ui.js']:
     digest=hashlib.sha256((root/f).read_bytes()).hexdigest()[:10]
     h=re.sub(re.escape(f)+r'\?v=[a-f0-9]+',f+'?v='+digest,h)
@@ -90,7 +93,7 @@ h=h.replace(asset_result_start,asset_result_start+asset_balance,1)
 for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css','assets/basic-input-flow.css','assets/shared-step-layout.css'):
     css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
-for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js','assets/shared-step-layout.js'):
+for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js','assets/shared-step-layout.js','assets/illness-scenario.js'):
     js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
 for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)

@@ -9,6 +9,17 @@ for(const age of [20,40,79]){
  const a=project(base,age,'baseline'),b=project(base,age,'current');assert.equal(a.arr.length,81-age);const delta=a.arr.at(-1)-b.arr.at(-1);assert.equal(delta,b.cumulativeMed+b.cumulativePT);
 }
 const compound=project({...base,assets:100,rate:.03},79,'current');assert.equal(compound.arr[1],133);
+const temporary = {age: 76, costPerMonth: 2, costMonths: 15, lossPerMonth: 3, lossMonths: 2};
+const temporaryProjection = project(base, 75, 'current', temporary);
+assert.deepEqual(temporaryProjection.arr, [100, 130, 130, 154, 184, 214]);
+assert.equal(temporaryProjection.cumulativeMed, 50 + 30);
+assert.equal(temporaryProjection.cumulativePT, 50 + 6);
+assert.deepEqual(project(base, 79, 'current', {...temporary, age: 80}), project(base, 79, 'current'));
+assert.deepEqual(project(base, 79, 'current', {...temporary, age: 79, costMonths: 24}).arr, [100, 100]);
+assert.deepEqual(project(base, 79, 'current', {...temporary, age: 78}).arr, [100, 124]);
+const crossesRetirement = project({...base, retire: 78, pension: 30, living: 30}, 77, 'current',
+  {age: 77, costPerMonth: 10, costMonths: 1, lossPerMonth: 5, lossMonths: 14});
+assert.deepEqual(crossesRetirement.arr, [100, 60, 40, 30]);
 // Clinical readings and custom points cannot influence financial projection.
 assert.deepEqual(project({...base,hba1c:5.1,risks:{glucose:0}},40,'current'),project({...base,hba1c:10,risks:{glucose:100}},40,'current'));
 assert.equal(studyYears('male').loss,7.6);assert.equal(studyYears('female').loss,10.6);assert.equal(studyYears('female').maintainRemain,34.4);assert.equal(studyYears('male').ci,'6.8〜8.4');

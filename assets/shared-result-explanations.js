@@ -12,6 +12,8 @@
   const balance = get('currentAsset80').parentElement;
   const difference = get('a80diffBig').parentElement;
   const graph = get('chart').closest('.graph-wrap');
+  graph.querySelector('.graph-title').textContent = '資産の推移（現在〜80歳）';
+  balance.firstElementChild.textContent = '80歳時点の資産額（現在の家計条件）';
   const assetMetrics = document.createElement('div');
   assetMetrics.className = 'asset-result-metrics';
   balance.before(assetMetrics);
@@ -19,8 +21,17 @@
   const assetNotes = document.createElement('div');
   assetNotes.className = 'asset-result-notes';
   const assumption = get('a80mainSub');
+  const assetCheckup = document.createElement('p');
+  assetCheckup.className = 'asset-checkup-callout';
+  assetCheckup.hidden = true;
+  const assetCheckupText = document.createElement('span');
+  const scenarioLink = document.createElement('a');
+  scenarioLink.href = '#illnessScenario';
+  scenarioLink.textContent = '病気・休業時の家計を試算する';
+  scenarioLink.addEventListener('click', () => { get('illnessScenario').open = true; });
+  assetCheckup.append(assetCheckupText, scenarioLink);
   assetMetrics.after(graph, assetNotes);
-  assetNotes.append(get('assetDifferenceBasis'), assumption);
+  assetNotes.append(assetCheckup, get('assetDifferenceBasis'), assumption);
   const assetSource = document.querySelector('.number-source-link:has(a[href="#assetBasis"])');
   if (assetSource) assetNotes.append(assetSource);
 
@@ -122,8 +133,14 @@
   preview.hidden = true;
   preview.setAttribute('aria-labelledby', 'checkupPreviewTitle');
   preview.querySelector('h3').id = 'checkupPreviewTitle';
-  preview.querySelector('h3').textContent = '入力済みの健診結果';
-  preview.querySelector('a').remove();
+  preview.querySelector('h3').textContent = '健診で確認したい数値';
+  preview.querySelector('.life-screening-findings').after(Object.assign(document.createElement('a'), {
+    href: 'https://www.mhlw.go.jp/content/10900000/001231392.pdf',
+    target: '_blank',
+    rel: 'noopener',
+    textContent: '厚生労働省の健診判定値（別紙5）',
+  }));
+  preview.querySelector('a[href="#riskTitle"]').remove();
   get('precisionMeter').after(preview);
 
   const screeningStale = screening.querySelector('.life-screening-stale');
@@ -131,14 +148,30 @@
   const screeningFindings = screening.querySelector('.life-screening-findings');
   const screeningNotices = screening.querySelector('.life-screening-notices');
 
-  function finding(label, entries) {
+  const fieldLabels = {
+    high: '受診の目安',
+    mid: '保健指導の目安',
+    unknown: '採血条件を確認',
+  };
+  const focusFields = new Map(Object.keys(BPClinical.rules).map(id => {
+    const input = get(id);
+    const badge = document.createElement('span');
+    badge.className = 'checkup-field-badge';
+    badge.hidden = true;
+    input.labels[0].append(badge);
+    return [id, {input, badge}];
+  }));
+
+  function finding(label, entries, level) {
     const row = document.createElement('div');
+    if (level) row.dataset.level = level;
     const heading = document.createElement('dt');
     heading.textContent = label;
     const reading = document.createElement('dd');
     entries.forEach((entry, index) => {
-      const value = document.createElement('span');
-      value.textContent = entry;
+      const value = typeof entry === 'string'
+        ? Object.assign(document.createElement('span'), {textContent: entry})
+        : entry;
       if (index) reading.append(' ／ ');
       reading.append(value);
     });
@@ -146,19 +179,48 @@
     return row;
   }
 
+  function screeningReading(item) {
+    const reading = document.createElement('a');
+    reading.href = '#' + item.id;
+    const label = item.id === 'hba1c' || item.id === 'glucose' ? '血糖・' + item.label : item.label;
+    reading.textContent = label + ' ' + item.value + item.unit;
+    if (item.level === 'high' || item.level === 'mid') {
+      const threshold = item.level === 'high' ? item.refer : item.guide;
+      reading.append('（目安 ' + threshold + item.unit + (item.lower ? '未満' : '以上') + '）');
+    }
+    return reading;
+  }
+
   function renderScreening(state) {
     const values = Object.fromEntries(Object.keys(BPClinical.rules).map(id => [id, n(id)]));
     const checks = BPClinical.evaluate(values, get('fastingCondition').value);
     const items = Object.values(checks.items);
     const groups = [
-      ['受診の目安（受診勧奨判定値）', items.filter(item => item.level === 'high')],
-      ['保健指導の目安（保健指導判定値）', items.filter(item => item.level === 'mid')],
-      ['採血条件の確認が必要', items.filter(item => item.level === 'unknown' && item.conditionUnknown)],
+      ['受診の目安（受診勧奨判定値）', 'high', items.filter(item => item.level === 'high')],
+      ['保健指導の目安（保健指導判定値）', 'mid', items.filter(item => item.level === 'mid')],
+      ['採血条件の確認が必要', 'unknown', items.filter(item => item.level === 'unknown' && item.conditionUnknown)],
     ];
     const readingText = item => `${item.label} ${item.value}${item.unit}`;
+    const high = groups[0][2];
+    const priority = Object.values(checks.areas)
+      .map(area => area.items.find(item => item.level === 'high'))
+      .filter(Boolean)
+      .slice(0, 3);
+    assetCheckup.hidden = !priority.length;
+    assetCheckupText.textContent = priority.length
+      ? '受診の目安に該当する健診値があります。' + priority.map(readingText).join('、') +
+        (high.length > priority.length ? ' ほか' : '') + '。'
+      : '';
+    for (const item of items) {
+      const {input, badge} = focusFields.get(item.id);
+      const label = item.level === 'unknown' && !item.conditionUnknown ? '' : fieldLabels[item.level] || '';
+      badge.hidden = !label;
+      badge.textContent = label;
+      input.closest('.field').dataset.checkupLevel = label ? item.level : '';
+    }
     screeningFindings.replaceChildren();
-    for (const [label, found] of groups) {
-      if (found.length) screeningFindings.append(finding(label, found.map(readingText)));
+    for (const [label, level, found] of groups) {
+      if (found.length) screeningFindings.append(finding(label, found.map(screeningReading), level));
     }
     screeningFindings.hidden = !screeningFindings.childElementCount;
     if (items.every(item => item.value === null)) {
@@ -243,10 +305,10 @@
   }
 
   const drawChart = window.drawChart;
-  window.drawChart = function (ages, baseline, current, age, changed) {
+  window.drawChart = function (ages, baseline, current, age, changed, illness) {
     const showSmokingComparison = smoking.value === 'past' && yearlyCost() > 0 && !changed;
     const comparison = showSmokingComparison ? projectContinuedSmoking(age).arr : changed;
-    return drawChart(ages, baseline, current, age, comparison);
+    return drawChart(ages, baseline, current, age, comparison, illness);
   };
 
   const exerciseValue = window.computeExerciseValue;

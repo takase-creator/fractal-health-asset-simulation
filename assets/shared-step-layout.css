@@ -118,6 +118,124 @@
     display: inline-block;
   }
 
+  .life-screening-findings > [data-level="high"] dt,
+  .asset-checkup-callout {
+    color: #87334f;
+  }
+
+  .life-screening-findings > [data-level="mid"] dt {
+    color: #7d4918;
+  }
+
+  .life-screening-findings dd a {
+    display: inline;
+    margin: 0;
+    color: inherit;
+  }
+
+  .checkup-field-badge {
+    margin-inline-start: .35em;
+    padding: .08em .4em;
+    border-radius: .2em;
+    background: #e7f4f1;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  [data-checkup-level="high"] .checkup-field-badge {
+    background: #fae4ec;
+    color: #87334f;
+  }
+
+  [data-checkup-level="mid"] .checkup-field-badge {
+    background: #fff0de;
+    color: #7d4918;
+  }
+
+  #inlineAssetResults .asset-checkup-callout {
+    margin: 0 0 6px;
+    font-weight: 700;
+  }
+
+  .asset-checkup-callout a {
+    display: block;
+    margin-top: 2px;
+    color: #13665c;
+  }
+
+  .illness-scenario {
+    margin-block: 8px;
+    scroll-margin-top: 90px;
+  }
+
+  .illness-fields {
+    display: grid;
+    gap: 8px;
+    margin-top: 6px;
+    padding: 12px;
+    border: 1px solid #c9dfdb;
+    background: #f5faf9;
+  }
+
+  .illness-fields p {
+    margin: 0;
+  }
+
+  .illness-fields > .field {
+    max-width: 18rem;
+  }
+
+  .illness-field-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: 8px;
+  }
+
+  #illnessInputNote,
+  .illness-fields [aria-invalid="true"] {
+    color: #87334f;
+  }
+
+  .illness-fields [aria-invalid="true"] {
+    border-color: currentColor;
+  }
+
+  #illnessScenarioResult {
+    margin-top: 8px;
+    padding: 8px;
+    border-inline-start: 3px solid #74449a;
+    background: #f7f1fa;
+    color: #533275;
+    font-size: .82rem;
+  }
+
+  #illnessScenarioResult p,
+  #illnessScenarioResult dd {
+    margin: 0;
+  }
+
+  #illnessScenarioResult dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3px 8px;
+    margin: 3px 0;
+  }
+
+  #illnessScenarioResult dd {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+
+  .illness-legend .g-dot {
+    background: #74449a;
+  }
+
+  .illness-legend[hidden],
+  #illnessScenarioResult[hidden] {
+    display: none;
+  }
+
   .life-screening-stale,
   .life-screening-notices {
     color: #81334d;

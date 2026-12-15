@@ -560,8 +560,8 @@ function chartDomain(values){
  return {min:low-span*0.08,max:high+span*0.08};
 }
 let chartRenderSnapshot=null;
-function drawChart(ages,blueArr,redArr,startAge,greenArr){
-  chartRenderSnapshot=[ages,blueArr,redArr,startAge,greenArr];
+function drawChart(ages,blueArr,redArr,startAge,greenArr,eventArr){
+  chartRenderSnapshot=[ages,blueArr,redArr,startAge,greenArr,eventArr];
   const cv=document.getElementById('chart');
   const wrap=cv.parentElement;
   // A closed accordion has no measurable width. Keep the previous drawing until opened.
@@ -581,7 +581,7 @@ function drawChart(ages,blueArr,redArr,startAge,greenArr){
   const _cl=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
 
   const pad={l:52,r:14,t:12,b:28};
-  const all=[...blueArr,...redArr,...(greenArr||[])];
+  const all=[...blueArr,...redArr,...(greenArr||[]),...(eventArr||[])];
   const domain=chartDomain(all);
   const minV=domain.min,maxV=domain.max;
   const n=ages.length;
@@ -641,6 +641,7 @@ function drawChart(ages,blueArr,redArr,startAge,greenArr){
   drawLine(redArr,'#d46f8e');
   if(greenArr)drawLine(greenArr,'#0a807c',[5,3]);
   drawLine(blueArr,'#638fa7');
+  if(eventArr)drawLine(eventArr,'#74449a',[7,4]);
 
   // X axis labels
   ctx.fillStyle='#60738f';
@@ -925,7 +926,7 @@ function updateAll(){
   renderExerciseROI(s,sim);
 
   // Chart
-  drawChart(sim.ages,sim.blueArr,sim.redArr,s.age,greenArr);
+  drawChart(sim.ages,sim.blueArr,sim.redArr,s.age,greenArr,window.getIllnessAssetSeries?.(s,sim));
 
   if(typeof renderExperience==='function')renderExperience(s,sim,altState,overrides);
   if(typeof window.renderReviewedModel==='function')window.renderReviewedModel(s,sim,altState);

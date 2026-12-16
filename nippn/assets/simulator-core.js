@@ -306,6 +306,7 @@ function simulate(state){
 
   const compoundLoss=diff80-redP.cumulativeMed-redP.cumulativePT;
   return{ages,blueArr:blueP.arr,redArr:redP.arr,blue80,red80,diff80,
+    retirementYears:redP.retirementYears,
     cumulativePT:redP.cumulativePT,cumulativeMed:redP.cumulativeMed,
     compoundLoss,ptLossRate:redP.ptLossRate,medScore:state.medScore,mMult:1};
 }

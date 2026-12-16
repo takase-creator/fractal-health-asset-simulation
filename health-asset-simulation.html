@@ -29,7 +29,7 @@
 <link rel="stylesheet" href="assets/habit-comparison.css?v=2270ce4e00">
 <link rel="stylesheet" href="assets/evidence-disclosure.css?v=10d20aef5c">
 <link rel="stylesheet" href="assets/basic-input-flow.css?v=da5b5065c0">
-<link rel="stylesheet" href="assets/shared-step-layout.css?v=14ac1890b1">
+<link rel="stylesheet" href="assets/shared-step-layout.css?v=dcba6dd3a7">
 </head>
 <body><aside class="nippn-review-note" aria-label="共通体験ページのご案内"><strong>BODY PALETTE｜共通体験ページ</strong><p>このページでは回答を送信・保存しません。回答の保存には、企業から案内された専用URLをご利用ください。</p></aside>
 
@@ -406,7 +406,7 @@
       </div>
     </div>
 
-    <details class="mode-asset-only model-note" id="economicAssumptions"><summary>資産グラフの費用条件を設定する</summary><p><strong>健診値から医療費は算出しません。</strong>追加費用・収入減は、ご自身の見積りや比較したい仮定を入れてください。未入力は0として描画しますが、費用ゼロ・健康という判定ではありません。変更後の費用は生活習慣を選ぶだけでは自動で減りません。</p><div class="fg2"><div class="field"><label for="currentCostAssumption">現在条件の年間追加費用（万円）</label><input id="currentCostAssumption" type="number" min="0" max="1000" step="0.1" value="20" placeholder="0"></div><div class="field"><label for="changedCostAssumption">変更後の年間追加費用（万円）</label><input id="changedCostAssumption" type="number" min="0" max="1000" step="0.1" value="10" placeholder="0"></div><div class="field"><label for="exerciseCostAssumption">変更後の年間運動費用（万円）</label><input id="exerciseCostAssumption" type="number" min="0" max="1000" step="0.1" value="3" placeholder="0"></div><div class="field"><label for="incomeLossAssumption">現在条件の年間収入減（%）</label><input id="incomeLossAssumption" type="number" min="0" max="100" step="1" value="0"></div><div class="field"><label for="changedLossAssumption">変更後の年間収入減（%）</label><input id="changedLossAssumption" type="number" min="0" max="100" step="1" value="0"></div><div class="field"><label for="savingAssumption">年収のうち資産に回す割合（%）</label><input id="savingAssumption" type="number" min="0" max="100" step="1" value="10"></div><div class="field"><label for="retireAssumption">退職・年金への切替年齢</label><input id="retireAssumption" type="number" min="0" max="80" step="1" value="65"></div><div class="field"><label for="pensionAssumption">退職後の年間手取り収入（万円）</label><input id="pensionAssumption" type="number" min="0" max="10000" step="1" value="180"></div><div class="field"><label for="livingAssumption">退職後の年間生活費（万円）</label><input id="livingAssumption" type="number" min="0" max="10000" step="1" value="180"></div><div class="field"><label for="returnAssumption">年間運用利回り（%）</label><input id="returnAssumption" type="number" min="0" max="10" step="0.1" value="3"></div></div><input id="medicalShare" type="hidden" value="100"><p>追加費用は医療費などの<strong>本人負担額</strong>。通常の生活費との重複を除いて入力します。初期の年収500万円・退職後収入180万円・生活費180万円・貯蓄10%・利回り3%は統計の平均ではなく、変更できる説明用の仮定です。税・物価・給付・借入利息は自動計算しません。</p><button type="button" id="financialExample">追加費用・運動費を仮の値に戻す</button><p id="financialExampleNote" hidden>費用の仮例：現在20万円/年 → 変更後10万円/年、運動費3万円/年。医療効果や実績に基づく金額ではありません。</p></details>
+    <details class="mode-asset-only model-note" id="economicAssumptions"><summary>資産グラフの費用条件を設定する</summary><p><strong>健診値から医療費は算出しません。</strong>追加費用・収入減は、ご自身の見積りや比較したい仮定を入れてください。未入力は0として描画しますが、費用ゼロ・健康という判定ではありません。変更後の費用は生活習慣を選ぶだけでは自動で減りません。</p><div class="fg2"><div class="field"><label for="currentCostAssumption">現在条件の年間追加費用（万円）</label><input id="currentCostAssumption" type="number" min="0" max="1000" step="0.1" value="0"></div><div class="field"><label for="changedCostAssumption">変更後の年間追加費用（万円）</label><input id="changedCostAssumption" type="number" min="0" max="1000" step="0.1" value="0"></div><div class="field"><label for="exerciseCostAssumption">変更後の年間運動費用（万円）</label><input id="exerciseCostAssumption" type="number" min="0" max="1000" step="0.1" value="0"></div><div class="field"><label for="incomeLossAssumption">現在条件の年間収入減（%）</label><input id="incomeLossAssumption" type="number" min="0" max="100" step="1" value="0"></div><div class="field"><label for="changedLossAssumption">変更後の年間収入減（%）</label><input id="changedLossAssumption" type="number" min="0" max="100" step="1" value="0"></div><div class="field"><label for="savingAssumption">年収のうち資産に回す割合（%）</label><input id="savingAssumption" type="number" min="0" max="100" step="1" value="10"></div><div class="field"><label for="retireAssumption">退職・年金への切替年齢</label><input id="retireAssumption" type="number" min="0" max="80" step="1" value="65"></div><div class="field"><label for="pensionAssumption">退職後の年間手取り収入（万円）</label><input id="pensionAssumption" type="number" min="0" max="10000" step="1" value="180"></div><div class="field"><label for="livingAssumption">退職後の年間生活費（万円）</label><input id="livingAssumption" type="number" min="0" max="10000" step="1" value="180"></div><div class="field"><label for="returnAssumption">年間運用利回り（%）</label><input id="returnAssumption" type="number" min="0" max="10" step="0.1" value="3"></div></div><input id="medicalShare" type="hidden" value="100"><p>追加費用は医療費などの<strong>本人負担額</strong>。通常の生活費との重複を除いて入力します。初期の年収500万円・退職後収入180万円・生活費180万円・貯蓄10%・利回り3%は統計の平均ではなく、変更できる説明用の仮定です。税・物価・給付・借入利息は自動計算しません。</p><button type="button" id="financialExample">費用の仮例を入れて試す</button><p id="financialExampleNote" hidden>費用の仮例：現在20万円/年 → 変更後10万円/年、運動費3万円/年。医療効果や実績に基づく金額ではありません。</p></details>
     <div class="demo-bar">
       <button type="button" class="db-reset" id="resetFormBtn">↺ リセット（最初から）</button>
       <button type="button" id="demoFillBtn" style="display:none">▶ デモ用サンプルを入力</button>
@@ -869,9 +869,9 @@
 
 
 
-<script src="assets/reviewed-model.js?v=1d84662eba"></script>
+<script src="assets/reviewed-model.js?v=3540384f02"></script>
 <script src="assets/medical-evidence-model.js"></script>
-<script src="assets/min/simulator-core.js?v=15f90d61ba"></script>
+<script src="assets/min/simulator-core.js?v=a037569e57"></script>
 <script src="assets/health-ocr-runtime.js?v=9c3037ffe0"></script>
 <script src="assets/health-ocr-parser.js?v=ec6709db8a"></script>
 <script src="assets/min/health-ocr.js?v=4544a13fab"></script>
@@ -887,10 +887,11 @@
 <script src="assets/reviewed-ui.js?v=fd92c35867"></script>
 <script src="assets/min/evidence-catalog.js?v=2918d39349"></script>
 <script src="assets/habit-comparison.js?v=2973976f78"></script>
-<script src="assets/basic-input-flow.js?v=7c982cc90f"></script>
-<script src="assets/shared-result-explanations.js?v=7ddb7dd500"></script>
+<script src="assets/basic-input-flow.js?v=ed262722c9"></script>
+<script src="assets/shared-result-explanations.js?v=ff0ef7a787"></script>
 <script src="assets/evidence-disclosure.js?v=b4816a9d71"></script>
 <script src="assets/shared-step-layout.js?v=f2169cbc97"></script>
 <script src="assets/illness-scenario.js?v=d40ee9b955"></script>
+<script src="assets/retirement-breakdown.js?v=b4fb71aeac"></script>
 </body>
 </html>

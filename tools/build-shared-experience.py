@@ -33,17 +33,7 @@ h=h.replace(
 )
 h=h.replace('この結果は印刷・画像保存して、受診時の参考資料としてお使いいただけます。','',1)
 h=h.replace('<head>','<head>\n<link rel="canonical" href="https://takase-creator.github.io/fractal-health-asset-simulation/health-asset-simulation.html">',1)
-# The common simulator starts with the example costs already applied.
 h=h.replace('id="economicAssumptions" open>', 'id="economicAssumptions">', 1)
-for field, amount in {
-    'currentCostAssumption': 20,
-    'changedCostAssumption': 10,
-    'exerciseCostAssumption': 3,
-}.items():
-    h, count = re.subn(rf'(<input id="{field}"[^>]*\bvalue=")0(")', rf'\g<1>{amount}\2 placeholder="0"', h)
-    if count != 1:
-        raise ValueError(f'Could not set the common default for {field}')
-h=h.replace('費用の仮例を入れて試す', '追加費用・運動費を仮の値に戻す', 1)
 for f in ('assets/reviewed-model.js', 'assets/min/simulator-core.js'):
     digest=hashlib.sha256((root/f).read_bytes()).hexdigest()[:10]
     h=re.sub(r'(src="'+re.escape(f)+r')(?:\?v=[a-f0-9]+)?"',rf'\g<1>?v={digest}"',h)
@@ -93,7 +83,7 @@ h=h.replace(asset_result_start,asset_result_start+asset_balance,1)
 for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css','assets/basic-input-flow.css','assets/shared-step-layout.css'):
     css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
-for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js','assets/shared-step-layout.js','assets/illness-scenario.js'):
+for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js','assets/shared-step-layout.js','assets/illness-scenario.js','assets/retirement-breakdown.js'):
     js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
 for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)

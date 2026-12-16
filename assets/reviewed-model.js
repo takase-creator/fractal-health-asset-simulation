@@ -5,6 +5,7 @@
  }
  function project(a,startAge,mode,event){
   let asset=a.assets,cumulativeMed=0,cumulativePT=0;const arr=[];
+  const retirementYears=[];
   const cost=mode==='baseline'?0:mode==='changed'?a.changedCost+a.exerciseCost:a.cost;
   const loss=mode==='baseline'?0:mode==='changed'?a.changedLoss:a.loss;
   for(let age=startAge;age<=80;age++){
@@ -16,10 +17,14 @@
    const eventCost=event?event.costPerMonth*monthsInYear(age,event.age,event.costMonths):0;
    const eventLoss=event?event.lossPerMonth*monthsInYear(age,event.age,event.lossMonths):0;
    // A negative balance represents a funding shortfall; do not assume investments earn on debt.
-   asset+=Math.max(0,asset)*a.rate+saving-eventCost-eventLoss;
+   const investment=Math.max(0,asset)*a.rate;
+   asset+=investment+saving-eventCost-eventLoss;
+   if(!working)retirementYears.push({
+    age,income:income-eventLoss,living:a.living,cost:cost+eventCost,investment
+   });
    cumulativeMed+=cost+eventCost;cumulativePT+=incomeLoss+eventLoss;
   }
-  return {arr,cumulativeMed,cumulativePT,ptLossRate:loss,mMult:1};
+  return {arr,retirementYears,cumulativeMed,cumulativePT,ptLossRate:loss,mMult:1};
  }
  function studyYears(gender){
   const female=gender==='female';

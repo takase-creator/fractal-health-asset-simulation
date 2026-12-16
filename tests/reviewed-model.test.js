@@ -9,6 +9,17 @@ for(const age of [20,40,79]){
  const a=project(base,age,'baseline'),b=project(base,age,'current');assert.equal(a.arr.length,81-age);const delta=a.arr.at(-1)-b.arr.at(-1);assert.equal(delta,b.cumulativeMed+b.cumulativePT);
 }
 const compound=project({...base,assets:100,rate:.03},79,'current');assert.equal(compound.arr[1],133);
+assert.deepEqual(compound.retirementYears, []);
+const retired = project({...base,retire:78,pension:20,living:30,rate:.05},77,'current');
+assert.deepEqual(retired.retirementYears, [
+  {age:78,income:20,living:30,cost:10,investment:6.75},
+  {age:79,income:20,living:30,cost:10,investment:6.0875},
+]);
+for (const [index,year] of retired.retirementYears.entries()) {
+  assert.ok(Math.abs(retired.arr[index+2]-retired.arr[index+1]-(year.income-year.living-year.cost+year.investment)) < 1e-10);
+}
+assert.deepEqual(project({...base,assets:-100,retire:79,pension:20,living:30,rate:.05},79,'current').retirementYears,
+  [{age:79,income:20,living:30,cost:10,investment:0}]);
 const temporary = {age: 76, costPerMonth: 2, costMonths: 15, lossPerMonth: 3, lossMonths: 2};
 const temporaryProjection = project(base, 75, 'current', temporary);
 assert.deepEqual(temporaryProjection.arr, [100, 130, 130, 154, 184, 214]);

@@ -142,6 +142,45 @@
     font-size: .82rem;
   }
 
+  .hba1c-evidence {
+    margin: 0 0 8px;
+    padding: 8px 12px;
+    border: 1px solid #bad9d4;
+    background: #f4f9f8;
+    color: #24453f;
+    font-size: .85rem;
+    line-height: 1.6;
+  }
+
+  .hba1c-evidence h4,
+  .hba1c-evidence p {
+    margin: 0;
+  }
+
+  .hba1c-evidence > * + *,
+  .hba1c-evidence li + li {
+    margin-top: 4px;
+  }
+
+  .hba1c-evidence summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .hba1c-evidence ul {
+    margin: 6px 0;
+    padding-inline-start: 20px;
+  }
+
+  .hba1c-evidence[hidden],
+  .checkup-asset-scenario .field[hidden] {
+    display: none;
+  }
+
+  #checkupAssetStart[aria-invalid="true"] {
+    border-color: #87334f;
+  }
+
   .checkup-asset-scenario :is(h4, p, dd) {
     margin: 0;
   }

@@ -165,8 +165,12 @@
       showNote('発病を想定する年齢を、0歳から79歳までの整数で入力してください。');
       return null;
     }
+    if (invalid.some(field => (field === first || field === later) && !field.validity.valid)) {
+      showNote('自己負担額は0〜120,000万円の範囲で、小数第2位まで入力できます。');
+      return null;
+    }
     if (invalid.some(field => annualFields.includes(field))) {
-      showNote('初年度の年額と期間（1〜960か月）を入力してください。13か月以上の場合は、翌年以降の年額も入力してください。負担のない年は0と入力できます。');
+      showNote('初年度の年額と期間（1〜960か月の整数）を入力してください。13か月以上の場合は、翌年以降の年額も入力してください。負担のない年は0と入力できます。');
       return null;
     }
     if (invalid.length) {

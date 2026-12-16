@@ -18,7 +18,8 @@
       <div class="retirement-total"><dt>その年の資産増減</dt><dd data-retirement="change"></dd></div>
     </dl>
     <p class="retirement-note"></p>`;
-  document.querySelector('#age80box .g-legend').after(panel);
+  const illnessResult = document.getElementById('illnessScenarioResult');
+  (illnessResult ?? document.querySelector('#age80box .g-legend')).after(panel);
 
   const ages = panel.querySelector('select');
   const breakdown = panel.querySelector('dl');

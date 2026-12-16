@@ -43,6 +43,16 @@ assert.equal(project(diseaseBase, 78, 'current', disease).cumulativeMed, 3);
 assert.equal(project(diseaseBase, 79, 'current', {...disease, age: 79}).cumulativeMed, 24);
 assert.equal(project(diseaseBase, 79, 'current', {...disease, age: 79, costMonths: 6}).cumulativeMed, 12);
 assert.equal(project(diseaseBase, 79, 'current', {...disease, age: 78, laterCostPerMonth: 0}).cumulativeMed, 0);
+// Public assumptions charge ordinary medical expenses in every comparison.
+const usual = {...base, cost: 0, loss: 0, retire: 79, pension: 40, living: 30,
+  medicalAtAge: age => age < 79 ? 3.8235 : 7.0513};
+const ordinary = project(usual, 78, 'current');
+assert.deepEqual(ordinary.retirementYears.map(year => year.regularMedical), [7.0513]);
+assert.deepEqual(ordinary.arr, project(usual, 78, 'baseline').arr);
+assert.ok(Math.abs(ordinary.arr.at(-1) - 149.1252) < 1e-8);
+const visitScenario = project(usual, 78, 'current',
+  {age: 78, costPerMonth: 4 / 12, costMonths: 24, lossPerMonth: 0, lossMonths: 0});
+assert.ok(Math.abs(ordinary.arr.at(-1) - visitScenario.arr.at(-1) - 8) < 1e-8);
 // Clinical readings and custom points cannot influence financial projection.
 assert.deepEqual(project({...base,hba1c:5.1,risks:{glucose:0}},40,'current'),project({...base,hba1c:10,risks:{glucose:100}},40,'current'));
 assert.equal(studyYears('male').loss,7.6);assert.equal(studyYears('female').loss,10.6);assert.equal(studyYears('female').maintainRemain,34.4);assert.equal(studyYears('male').ci,'6.8〜8.4');

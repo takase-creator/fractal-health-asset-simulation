@@ -21,17 +21,8 @@
   const assetNotes = document.createElement('div');
   assetNotes.className = 'asset-result-notes';
   const assumption = get('a80mainSub');
-  const assetCheckup = document.createElement('p');
-  assetCheckup.className = 'asset-checkup-callout';
-  assetCheckup.hidden = true;
-  const assetCheckupText = document.createElement('span');
-  const scenarioLink = document.createElement('a');
-  scenarioLink.href = '#illnessScenario';
-  scenarioLink.textContent = '病気・休業時の家計を試算する';
-  scenarioLink.addEventListener('click', () => { get('illnessScenario').open = true; });
-  assetCheckup.append(assetCheckupText, scenarioLink);
   assetMetrics.after(graph, assetNotes);
-  assetNotes.append(assetCheckup, get('assetDifferenceBasis'), assumption);
+  assetNotes.append(get('assetDifferenceBasis'), assumption);
   const assetSource = document.querySelector('.number-source-link:has(a[href="#assetBasis"])');
   if (assetSource) assetNotes.append(assetSource);
 
@@ -44,6 +35,7 @@
     writeMoney('a80good', baseline);
     get('a80bad').textContent = operand(current);
     writeMoney('a80diffBig', delta);
+    assumption.textContent = '比較基準と現在の家計条件には、どちらも普段の医療費を含みます。健診値に連動する費用は、グラフの別条件で比較できます。';
     writeMoney('a80diffCalc', Math.abs(delta));
     writeMoney('lossTotal', delta);
     writeMoney('scHlNum', delta);
@@ -127,40 +119,10 @@
     <div class="life-screening-notices"></div>
     <a href="#riskTitle">6領域の健診値・確認事項を見る ↓</a>`;
   lifespan.before(screening);
-  const preview = screening.cloneNode(true);
-  preview.id = 'checkupPreview';
-  preview.className = 'life-screening checkup-preview';
-  preview.hidden = true;
-  preview.setAttribute('aria-labelledby', 'checkupPreviewTitle');
-  preview.querySelector('h3').id = 'checkupPreviewTitle';
-  preview.querySelector('h3').textContent = '健診で確認したい数値';
-  preview.querySelector('.life-screening-findings').after(Object.assign(document.createElement('a'), {
-    href: 'https://www.mhlw.go.jp/content/10900000/001231392.pdf',
-    target: '_blank',
-    rel: 'noopener',
-    textContent: '厚生労働省の健診判定値（別紙5）',
-  }));
-  preview.querySelector('a[href="#riskTitle"]').remove();
-  get('precisionMeter').after(preview);
-
   const screeningStale = screening.querySelector('.life-screening-stale');
   const screeningStatus = screening.querySelector('.life-screening-status');
   const screeningFindings = screening.querySelector('.life-screening-findings');
   const screeningNotices = screening.querySelector('.life-screening-notices');
-
-  const fieldLabels = {
-    high: '受診の目安',
-    mid: '保健指導の目安',
-    unknown: '採血条件を確認',
-  };
-  const focusFields = new Map(Object.keys(BPClinical.rules).map(id => {
-    const input = get(id);
-    const badge = document.createElement('span');
-    badge.className = 'checkup-field-badge';
-    badge.hidden = true;
-    input.labels[0].append(badge);
-    return [id, {input, badge}];
-  }));
 
   function finding(label, entries, level) {
     const row = document.createElement('div');
@@ -191,7 +153,7 @@
     return reading;
   }
 
-  function renderScreening(state) {
+  function renderScreening() {
     const values = Object.fromEntries(Object.keys(BPClinical.rules).map(id => [id, n(id)]));
     const checks = BPClinical.evaluate(values, get('fastingCondition').value);
     const items = Object.values(checks.items);
@@ -200,24 +162,6 @@
       ['保健指導の目安（保健指導判定値）', 'mid', items.filter(item => item.level === 'mid')],
       ['採血条件の確認が必要', 'unknown', items.filter(item => item.level === 'unknown' && item.conditionUnknown)],
     ];
-    const readingText = item => `${item.label} ${item.value}${item.unit}`;
-    const high = groups[0][2];
-    const priority = Object.values(checks.areas)
-      .map(area => area.items.find(item => item.level === 'high'))
-      .filter(Boolean)
-      .slice(0, 3);
-    assetCheckup.hidden = !priority.length;
-    assetCheckupText.textContent = priority.length
-      ? '受診の目安に該当する健診値があります。' + priority.map(readingText).join('、') +
-        (high.length > priority.length ? ' ほか' : '') + '。'
-      : '';
-    for (const item of items) {
-      const {input, badge} = focusFields.get(item.id);
-      const label = item.level === 'unknown' && !item.conditionUnknown ? '' : fieldLabels[item.level] || '';
-      badge.hidden = !label;
-      badge.textContent = label;
-      input.closest('.field').dataset.checkupLevel = label ? item.level : '';
-    }
     screeningFindings.replaceChildren();
     for (const [label, level, found] of groups) {
       if (found.length) screeningFindings.append(finding(label, found.map(screeningReading), level));
@@ -234,25 +178,6 @@
       Object.assign(document.createElement('p'), { textContent: text })
     ));
 
-    preview.hidden = state.entered === 0;
-    if (preview.hidden) return;
-    preview.querySelector('.life-screening-status').textContent =
-      `${state.entered}/13項目を反映しました。空欄があっても試算できます。`;
-    const previewFindings = preview.querySelector('.life-screening-findings');
-    previewFindings.replaceChildren(...[...screeningFindings.children].map(row => row.cloneNode(true)));
-    const withinRange = items.filter(item => item.level === 'low');
-    if (withinRange.length) previewFindings.append(finding('入力値は基準範囲内', withinRange.map(readingText)));
-    const measurements = [
-      ['身長', n('height'), 'cm'], ['体重', n('weight'), 'kg'],
-      ['腹囲', n('waist'), 'cm'], ['BMI', state.bmi?.toFixed(1), ''],
-    ].filter(([, value]) => value != null);
-    if (measurements.length) {
-      previewFindings.append(finding('体格', measurements.map(([label, value, unit]) => `${label} ${value}${unit}`)));
-    }
-    previewFindings.hidden = !previewFindings.childElementCount;
-    preview.querySelector('.life-screening-notices').replaceChildren(
-      ...[...screeningNotices.children].map(notice => notice.cloneNode(true))
-    );
   }
 
   const smoking = get('smoking');
@@ -299,16 +224,16 @@
   };
 
   function projectContinuedSmoking(age) {
-    const assumptions = baseInputs();
+    const assumptions = window.economicInputs();
     assumptions.cost += yearlyCost();
     return BPReviewed.project(assumptions, age, 'current');
   }
 
   const drawChart = window.drawChart;
-  window.drawChart = function (ages, baseline, current, age, changed, illness) {
+  window.drawChart = function (ages, baseline, current, age, changed, illness, checkup) {
     const showSmokingComparison = smoking.value === 'past' && yearlyCost() > 0 && !changed;
     const comparison = showSmokingComparison ? projectContinuedSmoking(age).arr : changed;
-    return drawChart(ages, baseline, current, age, comparison, illness);
+    return drawChart(ages, baseline, current, age, comparison, illness, checkup);
   };
 
   const exerciseValue = window.computeExerciseValue;
@@ -324,7 +249,7 @@
   const renderReviewed = window.renderReviewedModel;
   window.renderReviewedModel = function (state, simulation, alternative) {
     renderReviewed(state, simulation, alternative);
-    renderScreening(state);
+    renderScreening();
     const past = smoking.value === 'past';
     const current = smoking.value === 'current';
     const yearly = yearlyCost();
@@ -369,7 +294,6 @@
     cost.disabled = tobacco.hidden || document.body.dataset.mode === 'lifespan';
     const valid = update.apply(this, args);
     screeningStale.hidden = valid !== false;
-    preview.querySelector('.life-screening-stale').hidden = valid !== false;
     if (valid !== false) {
       get('assetDifferenceBasis').textContent = '差額は、万円単位に丸めた「現在の資産額 − 比較基準」です。';
     }

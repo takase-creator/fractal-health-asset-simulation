@@ -86,10 +86,6 @@
     font-size: 1.05rem;
   }
 
-  #checkupPreview {
-    margin: 0 0 12px;
-  }
-
   .life-screening p {
     margin: 0;
   }
@@ -118,8 +114,7 @@
     display: inline-block;
   }
 
-  .life-screening-findings > [data-level="high"] dt,
-  .asset-checkup-callout {
+  .life-screening-findings > [data-level="high"] dt {
     color: #87334f;
   }
 
@@ -133,34 +128,48 @@
     color: inherit;
   }
 
-  .checkup-field-badge {
-    margin-inline-start: .35em;
-    padding: .08em .4em;
-    border-radius: .2em;
-    background: #e7f4f1;
+  .regular-medical-note {
+    margin-block: 4px;
+    font-size: .82rem;
+  }
+
+  .checkup-asset-scenario {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-inline-start: 3px solid #a65a11;
+    background: #fff7ea;
+    color: #693b13;
+    font-size: .82rem;
+  }
+
+  .checkup-asset-scenario :is(h4, p, dd) {
+    margin: 0;
+  }
+
+  .checkup-asset-scenario [data-status],
+  .checkup-asset-scenario details > * + * {
+    margin-top: 4px;
+  }
+
+  .checkup-asset-scenario dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin: 5px 0;
+  }
+
+  .checkup-asset-scenario dl[hidden],
+  .checkup-asset-legend[hidden] {
+    display: none;
+  }
+
+  .checkup-asset-scenario dd {
+    font-size: 1.1rem;
     font-weight: 700;
-    white-space: nowrap;
   }
 
-  [data-checkup-level="high"] .checkup-field-badge {
-    background: #fae4ec;
-    color: #87334f;
-  }
-
-  [data-checkup-level="mid"] .checkup-field-badge {
-    background: #fff0de;
-    color: #7d4918;
-  }
-
-  #inlineAssetResults .asset-checkup-callout {
-    margin: 0 0 6px;
-    font-weight: 700;
-  }
-
-  .asset-checkup-callout a {
-    display: block;
-    margin-top: 2px;
-    color: #13665c;
+  .checkup-asset-legend .g-dot {
+    background: #a65a11;
   }
 
   .retirement-breakdown {

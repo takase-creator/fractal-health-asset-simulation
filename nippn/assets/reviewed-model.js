@@ -13,6 +13,7 @@
    const working=age<a.retire;
    const income=working?a.income:a.pension;
    const incomeLoss=working?income*loss:0;
+   const regularMedical=a.medicalAtAge?.(age) ?? 0;
    const saving=working?income*a.saving-incomeLoss-cost:income-a.living-cost;
    // The first 12 months use the onset-year rate. Older monthly scenarios use one rate.
    const eventRate=event && (age>event.age ? event.laterCostPerMonth ?? event.costPerMonth : event.costPerMonth);
@@ -20,9 +21,10 @@
    const eventLoss=event?event.lossPerMonth*monthsInYear(age,event.age,event.lossMonths):0;
    // A negative balance represents a funding shortfall; do not assume investments earn on debt.
    const investment=Math.max(0,asset)*a.rate;
-   asset+=investment+saving-eventCost-eventLoss;
+   asset+=investment+saving-regularMedical-eventCost-eventLoss;
    if(!working)retirementYears.push({
-    age,income:income-eventLoss,living:a.living,cost:cost+eventCost,investment
+    age,income:income-eventLoss,living:a.living,cost:cost+eventCost,investment,
+    ...(a.medicalAtAge ? {regularMedical} : {})
    });
    cumulativeMed+=cost+eventCost;cumulativePT+=incomeLoss+eventLoss;
   }

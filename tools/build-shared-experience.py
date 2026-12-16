@@ -83,7 +83,7 @@ h=h.replace(asset_result_start,asset_result_start+asset_balance,1)
 for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css','assets/basic-input-flow.css','assets/shared-step-layout.css'):
     css_digest=hashlib.sha256((root/css_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</head>',f'<link rel="stylesheet" href="{css_file}?v={css_digest}">\n</head>',1)
-for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js','assets/shared-step-layout.js','assets/illness-scenario.js','assets/retirement-breakdown.js'):
+for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js','assets/shared-step-layout.js','assets/illness-scenario.js','assets/checkup-asset-scenario.js','assets/retirement-breakdown.js'):
     js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
 for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)

@@ -12,7 +12,8 @@
     </div>
     <dl aria-live="polite">
       <div><dt>年間手取り</dt><dd data-retirement="income"></dd></div>
-      <div><dt>年間生活費</dt><dd data-retirement="living"></dd></div>
+      <div><dt>年間生活費（医療費を除く）</dt><dd data-retirement="living"></dd></div>
+      <div><dt>普段の医療費</dt><dd data-retirement="medical"></dd></div>
       <div><dt>年間追加費用</dt><dd data-retirement="cost"></dd></div>
       <div><dt>運用益</dt><dd data-retirement="investment"></dd></div>
       <div class="retirement-total"><dt>その年の資産増減</dt><dd data-retirement="change"></dd></div>
@@ -42,12 +43,14 @@
     const income = roundTenths(year.income);
     const living = roundTenths(year.living);
     const cost = roundTenths(year.cost);
+    const medical = roundTenths(year.regularMedical ?? 0);
     const investment = roundTenths(year.investment);
     amounts.income.textContent = money(income);
     amounts.living.textContent = money(-living);
+    amounts.medical.textContent = money(-medical);
     amounts.cost.textContent = money(-cost);
     amounts.investment.textContent = money(investment);
-    amounts.change.textContent = money(income - living - cost + investment);
+    amounts.change.textContent = money(income - living - cost - medical + investment);
   }
 
   function updateBreakdown(nextYears) {

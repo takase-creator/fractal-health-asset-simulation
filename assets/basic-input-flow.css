@@ -1,8 +1,3 @@
-#step2Section .checkup-age {
-  max-width: 12rem;
-  margin: 0 0 12px;
-}
-
 .compact-input-button {
   display: inline-flex;
   align-items: center;
@@ -44,7 +39,18 @@
 #step2Section #advancedInputs > .checkup-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px 10px;
+  gap: 8px 10px;
+  align-items: start;
+}
+
+#step2Section #advancedInputs .checkup-grid .field {
+  min-width: 0;
+  margin: 0;
+}
+
+#step2Section #advancedInputs .checkup-grid label {
+  display: block;
+  overflow-wrap: anywhere;
 }
 
 #step2Section #advancedInputs .checkup-grid :is(input, select) {
@@ -103,8 +109,8 @@ body[data-mode="asset"] #prerunMsg {
     text-align: start;
   }
 
-  body.message-first .graph-wrap > #runBtn {
-    margin: 0 0 8px !important;
+  body.message-first .asset-run-controls > #runBtn {
+    margin: 8px 0 0 !important;
   }
 
   body.message-first #inlineAssetResults #age80box .asset-result-metrics :is(#currentAsset80, #a80diffBig) {
@@ -170,11 +176,15 @@ body[data-mode="asset"] #prerunMsg {
 
 @media (max-width: 600px) {
   #step2Section #advancedInputs > .checkup-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 6px;
   }
 
-  #step2Section #advancedInputs .checkup-fasting {
-    grid-column: 1 / -1;
+  #step2Section #advancedInputs .checkup-grid label {
+    min-height: 2.8em;
+  }
+
+  #step2Section #advancedInputs .checkup-grid :is(input, select) {
+    padding-inline: 6px;
   }
 }
 

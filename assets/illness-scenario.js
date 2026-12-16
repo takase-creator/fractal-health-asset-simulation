@@ -16,6 +16,7 @@
     copd: ['COPD（慢性閉塞性肺疾患）', 144888],
     gout: ['高尿酸血症・痛風', 33492],
   };
+  window.BPTreatmentCosts = {sourceUrl, diseases};
   const formatYen = amount => amount.toLocaleString('ja-JP') + '円';
   const get = id => document.getElementById(id);
   const chart = get('chart');

@@ -5,10 +5,6 @@
   const checkup = get('modeFlow');
   const finances = get('economicAssumptions');
   const assets = get('assetInfoBox');
-  const age = get('age').closest('.field');
-  age.classList.add('checkup-age');
-  checkup.before(age);
-
   const profileFields = get('gender').closest('.fg2');
   profileFields.previousElementSibling.remove();
   const profile = document.createElement('details');
@@ -62,7 +58,7 @@
   photo.querySelector('h3').textContent = '写真の撮影・選択';
   const checkupHeading = document.createElement('div');
   checkupHeading.className = 'checkup-method';
-  checkupHeading.innerHTML = '<h3>健診結果を入力する</h3><p class="subnote">分かる項目だけで試算できます。</p>';
+  checkupHeading.innerHTML = '<h3>健診結果を入力する</h3><p class="subnote">年齢・採血条件を含む15項目。分かるところから入力できます。</p>';
   photo.before(checkupHeading);
 
   const photoDetails = document.createElement('details');
@@ -79,25 +75,32 @@
   manual.querySelector(':scope > .subnote').hidden = true;
   manual.after(get('precisionMeter'));
 
-  const bloodSugar = get('hba1c').closest('.field').parentElement;
-  bloodSugar.previousElementSibling.lastChild.replaceWith('血糖（糖尿病に関連）・採血条件');
-  const fastingField = get('fastingCondition').closest('.field');
-  fastingField.classList.add('checkup-fasting');
-  bloodSugar.append(fastingField);
-
-  const bloodPressure = get('sbp').closest('.field').parentElement;
-  get('metsBanner').before(bloodPressure.previousElementSibling, bloodPressure);
-
-  for (const row of manual.querySelectorAll(':scope > :is(.fg2, .fg3)')) {
-    row.classList.remove('fg2', 'fg3');
-    row.classList.add('checkup-grid');
-  }
+  const fields = [
+    'age', 'height', 'weight',
+    'waist', 'sbp', 'dbp',
+    'glucose', 'hba1c', 'fastingCondition',
+    'ldl', 'hdl', 'tg',
+    'ast', 'alt', 'ggt',
+  ];
+  const grid = document.createElement('div');
+  grid.className = 'checkup-grid';
+  fields.forEach(id => grid.append(get(id).closest('.field')));
+  for (const item of manual.querySelectorAll(':scope > :is(.fg2, .fg3, .hd-group-label, .sec-title)')) item.remove();
+  get('metsBanner').before(grid);
+  const shortLabels = {
+    age: '年齢（歳）', waist: '腹囲（cm）', sbp: '上の血圧（mmHg）', dbp: '下の血圧（mmHg）',
+    hba1c: 'HbA1c（%）', fastingCondition: 'TGの採血条件', ldl: 'LDL（mg/dL）', hdl: 'HDL（mg/dL）',
+    ast: 'AST（U/L）', alt: 'ALT（U/L）', ggt: 'γ-GTP（U/L）',
+  };
+  Object.entries(shortLabels).forEach(([id, text]) => { get(id).labels[0].textContent = text; });
 
   const run = get('runBtn');
   const warning = get('simulationInputError');
   const runHome = document.createComment('Initial and healthy-years calculation controls');
   warning.before(runHome);
-  const graph = get('chart').closest('.graph-wrap');
+  const assetRun = document.createElement('div');
+  assetRun.className = 'asset-run-controls';
+  financeRow.after(assetRun);
   const reset = get('resetFormBtn');
   run.after(reset.parentElement);
   reset.addEventListener('click', () => {
@@ -113,17 +116,19 @@
 
   const body = document.body;
   function placeRunControls() {
-    const showAboveGraph = body.dataset.mode === 'asset' && !body.classList.contains('pre-run');
-    if (showAboveGraph === (run.parentElement === graph)) return;
+    const assetMode = body.dataset.mode === 'asset';
+    if (assetMode && !body.classList.contains('pre-run')) run.textContent = 'この条件で再計算する';
+    if (assetMode === (run.parentElement === assetRun)) return;
     const hadFocus = document.activeElement === run;
-    if (showAboveGraph) {
-      graph.prepend(warning, run);
+    if (assetMode) {
+      assetRun.append(warning, run);
     } else {
       runHome.after(warning, run);
     }
     if (hadFocus) run.focus({preventScroll: true});
   }
 
+  placeRunControls();
   const update = window.updateAll;
   window.updateAll = function (...args) {
     const isFirstAssetPreview = body.dataset.mode === 'asset' && body.classList.contains('pre-run') &&
@@ -134,7 +139,6 @@
     let result;
     try {
       result = update.apply(this, args);
-      if (isFirstAssetPreview && result === true) run.textContent = 'この条件で再計算する';
       return result;
     } finally {
       if (isFirstAssetPreview && result !== true) body.classList.add('pre-run');

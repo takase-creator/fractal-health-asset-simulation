@@ -94,6 +94,10 @@
   }
 
   const run = get('runBtn');
+  const warning = get('simulationInputError');
+  const runHome = document.createComment('Initial and healthy-years calculation controls');
+  warning.before(runHome);
+  const graph = get('chart').closest('.graph-wrap');
   const reset = get('resetFormBtn');
   run.after(reset.parentElement);
   reset.addEventListener('click', () => {
@@ -108,22 +112,33 @@
   });
 
   const body = document.body;
+  function placeRunControls() {
+    const showAboveGraph = body.dataset.mode === 'asset' && !body.classList.contains('pre-run');
+    if (showAboveGraph === (run.parentElement === graph)) return;
+    const hadFocus = document.activeElement === run;
+    if (showAboveGraph) {
+      graph.prepend(warning, run);
+    } else {
+      runHome.after(warning, run);
+    }
+    if (hadFocus) run.focus({preventScroll: true});
+  }
+
   const update = window.updateAll;
   window.updateAll = function (...args) {
-    if (body.dataset.mode !== 'asset' || !body.classList.contains('pre-run') ||
-        income.value === '' || !income.validity.valid) {
-      return update.apply(this, args);
-    }
+    const isFirstAssetPreview = body.dataset.mode === 'asset' && body.classList.contains('pre-run') &&
+      income.value !== '' && income.validity.valid;
 
     // Reveal the canvas before drawing so the first update uses its displayed size.
-    body.classList.remove('pre-run');
+    if (isFirstAssetPreview) body.classList.remove('pre-run');
     let result;
     try {
       result = update.apply(this, args);
-      if (result === true) run.textContent = 'この条件で再計算する';
+      if (isFirstAssetPreview && result === true) run.textContent = 'この条件で再計算する';
       return result;
     } finally {
-      if (result !== true) body.classList.add('pre-run');
+      if (isFirstAssetPreview && result !== true) body.classList.add('pre-run');
+      placeRunControls();
     }
   };
 })();

@@ -14,7 +14,9 @@
    const income=working?a.income:a.pension;
    const incomeLoss=working?income*loss:0;
    const saving=working?income*a.saving-incomeLoss-cost:income-a.living-cost;
-   const eventCost=event?event.costPerMonth*monthsInYear(age,event.age,event.costMonths):0;
+   // The first 12 months use the onset-year rate. Older monthly scenarios use one rate.
+   const eventRate=event && (age>event.age ? event.laterCostPerMonth ?? event.costPerMonth : event.costPerMonth);
+   const eventCost=event?eventRate*monthsInYear(age,event.age,event.costMonths):0;
    const eventLoss=event?event.lossPerMonth*monthsInYear(age,event.age,event.lossMonths):0;
    // A negative balance represents a funding shortfall; do not assume investments earn on debt.
    const investment=Math.max(0,asset)*a.rate;

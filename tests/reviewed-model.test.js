@@ -31,6 +31,18 @@ assert.deepEqual(project(base, 79, 'current', {...temporary, age: 78}).arr, [100
 const crossesRetirement = project({...base, retire: 78, pension: 30, living: 30}, 77, 'current',
   {age: 77, costPerMonth: 10, costMonths: 1, lossPerMonth: 5, lossMonths: 14});
 assert.deepEqual(crossesRetirement.arr, [100, 60, 40, 30]);
+// Selected disease costs use the onset-year rate for 12 months, then the ongoing rate.
+const disease = {age: 76, costPerMonth: 2, laterCostPerMonth: 1, costMonths: 27, lossPerMonth: 0, lossMonths: 0};
+const diseaseBase = {...base, cost: 0, loss: 0, retire: 77, pension: 40, living: 30};
+const diseaseProjection = project(diseaseBase, 75, 'current', disease);
+assert.deepEqual(diseaseProjection.arr, [100, 150, 176, 174, 181, 191]);
+assert.equal(diseaseProjection.cumulativeMed, 39);
+assert.deepEqual(diseaseProjection.retirementYears.map(year => year.cost), [12, 3, 0]);
+assert.deepEqual(project(diseaseBase, 78, 'current', disease).arr, [100, 107, 117]);
+assert.equal(project(diseaseBase, 78, 'current', disease).cumulativeMed, 3);
+assert.equal(project(diseaseBase, 79, 'current', {...disease, age: 79}).cumulativeMed, 24);
+assert.equal(project(diseaseBase, 79, 'current', {...disease, age: 79, costMonths: 6}).cumulativeMed, 12);
+assert.equal(project(diseaseBase, 79, 'current', {...disease, age: 78, laterCostPerMonth: 0}).cumulativeMed, 0);
 // Clinical readings and custom points cannot influence financial projection.
 assert.deepEqual(project({...base,hba1c:5.1,risks:{glucose:0}},40,'current'),project({...base,hba1c:10,risks:{glucose:100}},40,'current'));
 assert.equal(studyYears('male').loss,7.6);assert.equal(studyYears('female').loss,10.6);assert.equal(studyYears('female').maintainRemain,34.4);assert.equal(studyYears('male').ci,'6.8〜8.4');

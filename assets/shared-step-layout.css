@@ -259,6 +259,54 @@
     gap: 8px;
   }
 
+  .illness-annual-fields {
+    display: grid;
+    gap: 8px;
+  }
+
+  .illness-fields [hidden] {
+    display: none;
+  }
+
+  .illness-reference,
+  #illnessSelectedReference {
+    padding: 8px;
+    background: #e6f3f0;
+    font-size: .82rem;
+  }
+
+  .illness-reference summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .illness-reference table {
+    width: 100%;
+    margin-block: 8px;
+    border-collapse: collapse;
+  }
+
+  .illness-reference th,
+  .illness-reference td {
+    padding: 4px 6px;
+    border-bottom: 1px solid #c9dfdb;
+    text-align: left;
+  }
+
+  .illness-reference th:last-child,
+  .illness-reference td {
+    text-align: right;
+  }
+
+  .illness-reference td {
+    white-space: nowrap;
+  }
+
+  #illnessSelectedReference a {
+    display: inline-block;
+    margin-inline-start: 4px;
+  }
+
   #illnessInputNote,
   .illness-fields [aria-invalid="true"] {
     color: #87334f;

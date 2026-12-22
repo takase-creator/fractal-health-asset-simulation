@@ -207,6 +207,23 @@
     font-weight: 700;
   }
 
+  .checkup-asset-summary {
+    grid-column: 1 / -1;
+    margin: 0 0 10px;
+    text-align: start;
+  }
+
+  .checkup-asset-summary[hidden] {
+    display: none;
+  }
+
+  .checkup-asset-summary dd {
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
   .checkup-asset-legend .g-dot {
     background: #a65a11;
   }

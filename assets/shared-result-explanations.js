@@ -13,7 +13,7 @@
   const difference = get('a80diffBig').parentElement;
   const graph = get('chart').closest('.graph-wrap');
   graph.querySelector('.graph-title').textContent = '資産の推移（現在〜80歳）';
-  balance.firstElementChild.textContent = '80歳時点の資産額（現在の家計条件）';
+  balance.firstElementChild.textContent = '80歳時点の資産額（家計条件のみ）';
   const assetMetrics = document.createElement('div');
   assetMetrics.className = 'asset-result-metrics';
   balance.before(assetMetrics);
@@ -35,12 +35,10 @@
     writeMoney('a80good', baseline);
     get('a80bad').textContent = operand(current);
     writeMoney('a80diffBig', delta);
-    assumption.textContent = '比較基準と現在の家計条件には、どちらも普段の医療費を含みます。健診値に連動する費用は、グラフの別条件で比較できます。';
+    assumption.textContent = '青・赤の線には普段の医療費を含みます。健診値に連動する追加費用がある場合は、茶色の線を表示します。';
     writeMoney('a80diffCalc', Math.abs(delta));
     writeMoney('lossTotal', delta);
     writeMoney('scHlNum', delta);
-    get('chartTextSummary').textContent =
-      `${state.age}歳から80歳まで、比較基準と現在の条件の資産推移を示します。80歳時点の差額：${money(delta)}。`;
     const comparison = get('comparisonValues').querySelectorAll('strong');
     [current, baseline].forEach((value, index) => {
       if (comparison[index]) comparison[index].textContent = money(value);
@@ -295,7 +293,10 @@
     const valid = update.apply(this, args);
     screeningStale.hidden = valid !== false;
     if (valid !== false) {
-      get('assetDifferenceBasis').textContent = '差額は、万円単位に丸めた「現在の資産額 − 比較基準」です。';
+      get('a80mainLabel').textContent = '比較基準との差額（家計条件のみ）';
+      get('assetDifferenceBasis').textContent = '家計条件の差額は、万円単位に丸めた「現在の資産額 − 比較基準」です。';
+      get('chartTextSummary').textContent = `${get('age').value}歳から80歳までの資産推移を示します。` +
+        `家計条件のみの80歳時点の差額：${get('a80diffBig').textContent}。`;
     }
     return valid;
   };

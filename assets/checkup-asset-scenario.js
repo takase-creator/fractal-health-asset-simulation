@@ -133,7 +133,8 @@
         <a href="${bmiSource}" target="_blank" rel="noopener noreferrer">体格別の費用（JMDCを用いた研究）</a></p>
     </details>`;
   graph.querySelector('.g-legend').after(section);
-  canvas.setAttribute('aria-describedby', canvas.getAttribute('aria-describedby') + ' ' + section.id);
+  const chartDescription = `${canvas.getAttribute('aria-describedby')} ${section.id}`;
+  canvas.setAttribute('aria-describedby', chartDescription);
 
   const mode = get('checkupAssetMode');
   const onset = get('checkupAssetStart');
@@ -144,6 +145,16 @@
   OTHER_VALIDATED_FIELDS.push(share.id);
   const status = section.querySelector('[data-status]');
   const amounts = section.querySelector('[data-amounts]');
+  const summary = document.createElement('section');
+  summary.id = 'checkupAssetSummary';
+  summary.className = 'checkup-asset-scenario checkup-asset-summary';
+  summary.hidden = true;
+  summary.setAttribute('aria-labelledby', 'checkupAssetSummaryTitle');
+  summary.innerHTML = '<h4 id="checkupAssetSummaryTitle"></h4><p data-readings></p>';
+  get('age80box').querySelector('.asset-result-metrics').prepend(summary);
+  const summaryTitle = summary.querySelector('h4');
+  const summaryReadings = summary.querySelector('[data-readings]');
+  const scenarioDetails = section.querySelector('details');
   const balance = get('checkupAssetBalance');
   const difference = get('checkupAssetDifference');
   const money = (value, maximumFractionDigits = 4) => (value < 0 ? '−' : '') +
@@ -185,8 +196,16 @@
     const bmi = height && weight ? weight / ((height / 100) ** 2) : null;
     // 2026年公表のJMDC研究、肥満関連疾患を持つ集団の追跡5年目の医療費差（円）。
     profiles.push({key: 'bmi', ...readingGroups.bmi, treatmentName: '体格別の医療費差',
-      yen: 323086 - 265919, entered: bmi !== null, match: bmi >= 25});
+      yen: 323086 - 265919, entered: bmi !== null, match: bmi >= 25, bmi});
     return profiles;
+  }
+
+  function describeReadings(profile, areas) {
+    if (mode.value === 'diabetes') return '「比較の条件と出典」で選んだ費用の仮定';
+    if (profile.key === 'bmi') return `BMI ${profile.bmi.toFixed(1)}`;
+    const pressureLabels = {sbp: '上の血圧', dbp: '下の血圧'};
+    return areas[profile.key].items.filter(item => item.level === 'high').map(item =>
+      `${pressureLabels[item.id] ?? item.label} ${item.value} ${item.unit}`).join(' ／ ');
   }
 
   const drawChart = window.drawChart;
@@ -217,7 +236,8 @@
     const endAge = ages.at(-1);
     const startAge = compareDiabetes ? n(onset.id) ?? age : age;
     const duration = compareDiabetes ? endAge - startAge : Math.min(Number(years.value), endAge - age);
-    legendLabel.textContent = compareDiabetes ? '糖尿病の治療が80歳まで続く場合' : '健診値に連動する費用シナリオ';
+    legendLabel.textContent = compareDiabetes ? '糖尿病の治療が80歳まで続く場合' :
+      profile ? `${profile.name}に連動する費用シナリオ` : '健診値に連動する費用シナリオ';
     section.querySelector('h4').textContent = legendLabel.textContent;
     let series = null;
     legend.hidden = true;
@@ -246,6 +266,16 @@
       difference.textContent = money(result - round(current.at(-1)));
     }
 
+    summary.hidden = series === null;
+    canvas.setAttribute('aria-describedby', summary.hidden ? chartDescription : `${chartDescription} ${summary.id}`);
+    if (summary.hidden) {
+      if (amounts.parentElement === summary) scenarioDetails.before(amounts);
+    } else {
+      summaryTitle.textContent = `${legendLabel.textContent}（茶色の線）`;
+      summaryReadings.textContent = describeReadings(profile, areas);
+      if (amounts.parentElement !== summary) summary.append(amounts);
+    }
+
     return drawChart(ages, baseline, current, age, changed, illness, series);
   };
 
@@ -268,6 +298,6 @@
     years.value = '5';
     share.value = share.defaultValue;
     evidence.querySelector('details').open = false;
-    section.querySelector('details').open = false;
+    scenarioDetails.open = false;
   }, {capture: true});
 })();

@@ -1134,6 +1134,23 @@ body[data-mode="asset"] #prerunMsg {
     font-weight: 700;
   }
 
+  .checkup-asset-summary {
+    grid-column: 1 / -1;
+    margin: 0 0 10px;
+    text-align: start;
+  }
+
+  .checkup-asset-summary[hidden] {
+    display: none;
+  }
+
+  .checkup-asset-summary dd {
+    font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    font-variant-numeric: tabular-nums;
+  }
+
   .checkup-asset-legend .g-dot {
     background: #a65a11;
   }
@@ -3099,7 +3116,7 @@ return {parseDocument,mergeDocuments,defs,bounds};
   const difference = get('a80diffBig').parentElement;
   const graph = get('chart').closest('.graph-wrap');
   graph.querySelector('.graph-title').textContent = '資産の推移（現在〜80歳）';
-  balance.firstElementChild.textContent = '80歳時点の資産額（現在の家計条件）';
+  balance.firstElementChild.textContent = '80歳時点の資産額（家計条件のみ）';
   const assetMetrics = document.createElement('div');
   assetMetrics.className = 'asset-result-metrics';
   balance.before(assetMetrics);
@@ -3121,12 +3138,10 @@ return {parseDocument,mergeDocuments,defs,bounds};
     writeMoney('a80good', baseline);
     get('a80bad').textContent = operand(current);
     writeMoney('a80diffBig', delta);
-    assumption.textContent = '比較基準と現在の家計条件には、どちらも普段の医療費を含みます。健診値に連動する費用は、グラフの別条件で比較できます。';
+    assumption.textContent = '青・赤の線には普段の医療費を含みます。健診値に連動する追加費用がある場合は、茶色の線を表示します。';
     writeMoney('a80diffCalc', Math.abs(delta));
     writeMoney('lossTotal', delta);
     writeMoney('scHlNum', delta);
-    get('chartTextSummary').textContent =
-      `${state.age}歳から80歳まで、比較基準と現在の条件の資産推移を示します。80歳時点の差額：${money(delta)}。`;
     const comparison = get('comparisonValues').querySelectorAll('strong');
     [current, baseline].forEach((value, index) => {
       if (comparison[index]) comparison[index].textContent = money(value);
@@ -3381,7 +3396,10 @@ return {parseDocument,mergeDocuments,defs,bounds};
     const valid = update.apply(this, args);
     screeningStale.hidden = valid !== false;
     if (valid !== false) {
-      get('assetDifferenceBasis').textContent = '差額は、万円単位に丸めた「現在の資産額 − 比較基準」です。';
+      get('a80mainLabel').textContent = '比較基準との差額（家計条件のみ）';
+      get('assetDifferenceBasis').textContent = '家計条件の差額は、万円単位に丸めた「現在の資産額 − 比較基準」です。';
+      get('chartTextSummary').textContent = `${get('age').value}歳から80歳までの資産推移を示します。` +
+        `家計条件のみの80歳時点の差額：${get('a80diffBig').textContent}。`;
     }
     return valid;
   };
@@ -3885,7 +3903,8 @@ return {parseDocument,mergeDocuments,defs,bounds};
         <a href="${bmiSource}" target="_blank" rel="noopener noreferrer">体格別の費用（JMDCを用いた研究）</a></p>
     </details>`;
   graph.querySelector('.g-legend').after(section);
-  canvas.setAttribute('aria-describedby', canvas.getAttribute('aria-describedby') + ' ' + section.id);
+  const chartDescription = `${canvas.getAttribute('aria-describedby')} ${section.id}`;
+  canvas.setAttribute('aria-describedby', chartDescription);
 
   const mode = get('checkupAssetMode');
   const onset = get('checkupAssetStart');
@@ -3896,6 +3915,16 @@ return {parseDocument,mergeDocuments,defs,bounds};
   OTHER_VALIDATED_FIELDS.push(share.id);
   const status = section.querySelector('[data-status]');
   const amounts = section.querySelector('[data-amounts]');
+  const summary = document.createElement('section');
+  summary.id = 'checkupAssetSummary';
+  summary.className = 'checkup-asset-scenario checkup-asset-summary';
+  summary.hidden = true;
+  summary.setAttribute('aria-labelledby', 'checkupAssetSummaryTitle');
+  summary.innerHTML = '<h4 id="checkupAssetSummaryTitle"></h4><p data-readings></p>';
+  get('age80box').querySelector('.asset-result-metrics').prepend(summary);
+  const summaryTitle = summary.querySelector('h4');
+  const summaryReadings = summary.querySelector('[data-readings]');
+  const scenarioDetails = section.querySelector('details');
   const balance = get('checkupAssetBalance');
   const difference = get('checkupAssetDifference');
   const money = (value, maximumFractionDigits = 4) => (value < 0 ? '−' : '') +
@@ -3937,8 +3966,16 @@ return {parseDocument,mergeDocuments,defs,bounds};
     const bmi = height && weight ? weight / ((height / 100) ** 2) : null;
     // 2026年公表のJMDC研究、肥満関連疾患を持つ集団の追跡5年目の医療費差（円）。
     profiles.push({key: 'bmi', ...readingGroups.bmi, treatmentName: '体格別の医療費差',
-      yen: 323086 - 265919, entered: bmi !== null, match: bmi >= 25});
+      yen: 323086 - 265919, entered: bmi !== null, match: bmi >= 25, bmi});
     return profiles;
+  }
+
+  function describeReadings(profile, areas) {
+    if (mode.value === 'diabetes') return '「比較の条件と出典」で選んだ費用の仮定';
+    if (profile.key === 'bmi') return `BMI ${profile.bmi.toFixed(1)}`;
+    const pressureLabels = {sbp: '上の血圧', dbp: '下の血圧'};
+    return areas[profile.key].items.filter(item => item.level === 'high').map(item =>
+      `${pressureLabels[item.id] ?? item.label} ${item.value} ${item.unit}`).join(' ／ ');
   }
 
   const drawChart = window.drawChart;
@@ -3969,7 +4006,8 @@ return {parseDocument,mergeDocuments,defs,bounds};
     const endAge = ages.at(-1);
     const startAge = compareDiabetes ? n(onset.id) ?? age : age;
     const duration = compareDiabetes ? endAge - startAge : Math.min(Number(years.value), endAge - age);
-    legendLabel.textContent = compareDiabetes ? '糖尿病の治療が80歳まで続く場合' : '健診値に連動する費用シナリオ';
+    legendLabel.textContent = compareDiabetes ? '糖尿病の治療が80歳まで続く場合' :
+      profile ? `${profile.name}に連動する費用シナリオ` : '健診値に連動する費用シナリオ';
     section.querySelector('h4').textContent = legendLabel.textContent;
     let series = null;
     legend.hidden = true;
@@ -3998,6 +4036,16 @@ return {parseDocument,mergeDocuments,defs,bounds};
       difference.textContent = money(result - round(current.at(-1)));
     }
 
+    summary.hidden = series === null;
+    canvas.setAttribute('aria-describedby', summary.hidden ? chartDescription : `${chartDescription} ${summary.id}`);
+    if (summary.hidden) {
+      if (amounts.parentElement === summary) scenarioDetails.before(amounts);
+    } else {
+      summaryTitle.textContent = `${legendLabel.textContent}（茶色の線）`;
+      summaryReadings.textContent = describeReadings(profile, areas);
+      if (amounts.parentElement !== summary) summary.append(amounts);
+    }
+
     return drawChart(ages, baseline, current, age, changed, illness, series);
   };
 
@@ -4020,7 +4068,7 @@ return {parseDocument,mergeDocuments,defs,bounds};
     years.value = '5';
     share.value = share.defaultValue;
     evidence.querySelector('details').open = false;
-    section.querySelector('details').open = false;
+    scenarioDetails.open = false;
   }, {capture: true});
 })();
 </script>

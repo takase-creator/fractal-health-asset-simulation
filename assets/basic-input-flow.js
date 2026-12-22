@@ -34,7 +34,7 @@
 
   const assetHint = assets.querySelector('.asset-hint');
   assetHint.id = 'basicIncomeHint';
-  assetHint.textContent = '年収を入力すると、この欄の下に試算結果が表示されます。費用や収入減は「費用の詳細」から追加できます。年収・総資産が空欄の場合は、それぞれ500万円・0万円で試算します。総資産には貯蓄と投資の合計を入力します。';
+  assetHint.textContent = '年齢・健診値・年収・総資産のうち、分かる項目から入力すると、この欄の下に試算結果が表示されます。費用や収入減は「費用の詳細」から追加できます。年収・総資産が空欄の場合は、それぞれ500万円・0万円で試算します。総資産には貯蓄と投資の合計を入力します。';
   const income = get('income');
   income.setAttribute('aria-controls', assetResults.id);
   income.setAttribute('aria-describedby', assetHint.id);
@@ -85,8 +85,12 @@
   const grid = document.createElement('div');
   grid.className = 'checkup-grid';
   fields.forEach(id => grid.append(get(id).closest('.field')));
+  grid.querySelector('#dbp').closest('.field').after(get('bloodPressurePairWarning'));
   for (const item of manual.querySelectorAll(':scope > :is(.fg2, .fg3, .hd-group-label, .sec-title)')) item.remove();
   get('metsBanner').before(grid);
+  const age = get('age');
+  const initialAge = age.value;
+  const previewFields = [income, get('assets'), ...grid.querySelectorAll('input[type="number"]')];
   const shortLabels = {
     age: '年齢（歳）', waist: '腹囲（cm）', sbp: '上の血圧（mmHg）', dbp: '下の血圧（mmHg）',
     hba1c: 'HbA1c（%）', fastingCondition: 'TGの採血条件', ldl: 'LDL（mg/dL）', hdl: 'HDL（mg/dL）',
@@ -132,7 +136,7 @@
   const update = window.updateAll;
   window.updateAll = function (...args) {
     const isFirstAssetPreview = body.dataset.mode === 'asset' && body.classList.contains('pre-run') &&
-      income.value !== '' && income.validity.valid;
+      (age.value !== initialAge || previewFields.some(field => field.value !== '' && field.validity.valid));
 
     // Reveal the canvas before drawing so the first update uses its displayed size.
     if (isFirstAssetPreview) body.classList.remove('pre-run');

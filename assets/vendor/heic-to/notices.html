@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>画像処理ライブラリとソース | BODY PALETTE</title>
+  <style>
+    body { max-width: 48rem; margin: 2rem auto; padding: 0 1rem; color: #203f39; font: 1rem/1.7 system-ui, sans-serif; }
+    a { color: #006a61; }
+    code { overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <a href="../../../health-asset-simulation.html">健康資産・健康年数シミュレーションに戻る</a>
+    <h1>画像処理ライブラリとソース</h1>
+    <p>このシミュレーションは、ブラウザでHEIC画像を読み込む際に heic-to 1.6.7 を使用します。heic-to とその利用には GNU Lesser General Public License v3.0 以降が適用されます。</p>
+    <ul>
+      <li><a href="COPYING-LGPL-3.0.txt">GNU LGPL v3.0</a>・<a href="COPYING-GPL-3.0.txt">GNU GPL v3.0</a></li>
+      <li><a href="heic-to-1.6.7.tgz">heic-to 1.6.7のソース、配布モジュール、ビルド手順</a>（<a href="https://github.com/hoppergee/heic-to/tree/78345a3fcdb4a1d70d513fce2646aeff0127f7ba">開発元の該当バージョン</a>）</li>
+      <li><a href="libheif-1.23.7.tar.gz">libheif 1.23.7のソースとライセンス</a></li>
+      <li><a href="libde265-1.0.16.tar.gz">libde265 1.0.16のソースとライセンス</a></li>
+    </ul>
+    <h2>ライブラリの差し替え</h2>
+    <p><a href="../../../health-asset-simulation.html" download>本体のHTMLを保存</a>し、<code>bp-ocr-heic</code> のスクリプト要素の中身を、互換性のある <code>dist/next/heic-to.js</code> をgzip圧縮してBase64化した文字列に置き換えてください。保存したHTMLをブラウザで開くと、差し替え後のライブラリで動作を確認できます。</p>
+    <p>健診票の文字認識には、Apache License 2.0の <a href="../../ocr/LICENSE-tesseract.txt">Tesseract</a> を使用します。</p>
+  </main>
+</body>
+</html>

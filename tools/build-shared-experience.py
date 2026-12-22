@@ -86,7 +86,15 @@ for css_file in ('assets/habit-comparison.css','assets/evidence-disclosure.css',
 for js_file in ('assets/habit-comparison.js','assets/basic-input-flow.js','assets/shared-result-explanations.js','assets/evidence-disclosure.js','assets/shared-step-layout.js','assets/illness-scenario.js','assets/checkup-asset-scenario.js','assets/retirement-breakdown.js'):
     js_digest=hashlib.sha256((root/js_file).read_bytes()).hexdigest()[:10]
     h=h.replace('</body>',f'<script src="{js_file}?v={js_digest}"></script>\n</body>',1)
-for name in ['health-asset-simulation.html','body-palette.html']:(root/name).write_text(h)
+common_entry = root / 'health-asset-simulation.html'
+reviewed_release = common_entry.is_file() and re.search(
+    r'<meta name="bp-reviewed-release" content="[^"<>]+">', common_entry.read_text()
+)
+if reviewed_release:
+    print('Kept the reviewed standalone release at health-asset-simulation.html.')
+else:
+    common_entry.write_text(h)
+(root / 'body-palette.html').write_text(h)
 # Keep the previous standalone download usable without relative CSS, JS or images.
 public='https://takase-creator.github.io/fractal-health-asset-simulation/'
 def data_url(relative):
@@ -119,4 +127,4 @@ off=off.replace('BODY PALETTE｜共通体験ページ','BODY PALETTE｜保存用
 css_hash=hashlib.sha256((root/'assets/min/seminar-survey.css').read_bytes()).hexdigest()[:10]
 js_hash=hashlib.sha256((root/'assets/min/seminar-survey.js').read_bytes()).hexdigest()[:10]
 (root/'survey-preview.html').write_text('''<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>アンケート画面確認｜BODY PALETTE</title><link rel="stylesheet" href="assets/min/seminar-survey.css?v='''+css_hash+'''"><link rel="stylesheet" href="assets/shared-pages.css"></head><body data-mode="asset" class="shared-survey-page"><header class="shared-header"><a href="health-asset-simulation.html"><img src="assets/images/bp-logo-official.png" alt="BODY PALETTE" width="200" height="108"></a><span>アンケート画面確認</span></header><main class="shared-content"><p class="shared-note">企業別の本番URLでは、事前と同じ意欲設問を加えた9問をGoogleに保存できます。この画面は共通の8問を確認するためのもので、回答は送信・保存しません。</p><div id="p1" hidden></div><button id="resetFormBtn" type="button" hidden>リセット</button></main><script src="assets/min/seminar-survey.js?v='''+js_hash+'''"></script><script>document.querySelector('.ph-step').textContent='STEP 4';</script></body></html>''')
-print('Generated common simulator, legacy entry, standalone HTML and survey preview from the approved reference.')
+print('Generated the legacy entry, saved HTML and survey preview from the approved reference.')

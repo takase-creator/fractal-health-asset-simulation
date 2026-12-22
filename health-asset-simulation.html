@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <link rel="canonical" href="https://takase-creator.github.io/fractal-health-asset-simulation/health-asset-simulation.html">
-<meta name="bp-reviewed-release" content="12306f93a24512784ab14d0df12e57b836368847070b784b1430e3c52df8db3c">
+<meta name="bp-reviewed-release" content="74e6e408d8632f3f9b5449f0d0ddc327e581f920a74a67e1afb4c925d0b916de">
 <meta name="robots" content="noindex,nofollow">
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
@@ -2013,6 +2013,10 @@ body[data-mode="asset"] #prerunMsg {
   }
 }
 
+#illnessScenario[hidden] {
+  display: none !important;
+}
+
 @media screen {
   body.message-first #householdBudget {
     margin: 0 0 14px;
@@ -2087,6 +2091,18 @@ body[data-mode="asset"] #prerunMsg {
     margin: 0;
     color: #34594f;
     font-size: 13px;
+  }
+
+  .household-statistics {
+    margin-top: 20px;
+    scroll-margin-top: 88px;
+  }
+
+  .household-statistics-link {
+    padding: 9px 3px;
+    color: #006d66;
+    font-size: 12px;
+    font-weight: 650;
   }
 
   .consumption-benchmark {
@@ -2190,6 +2206,7 @@ body[data-mode="asset"] #prerunMsg {
   #step2Section #illnessScenario {
     margin-block: 4px 14px;
   }
+
 }
 
 @media screen and (max-width: 740px) {
@@ -5183,7 +5200,7 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
  ['activity','厚生労働省「健康づくりのための身体活動・運動ガイド2023」','https://www.mhlw.go.jp/content/001195866.pdf','成人の身体活動1日60分以上、運動週60分以上、筋トレ週2〜3日など。30分×週3回は画面の比較例で、全員への一律処方ではありません。'],
  ['income','国税庁「令和6年分 民間給与実態統計調査」','https://www.nta.go.jp/publication/statistics/kokuzeicho/minkan2024/pdf/R06_000.pdf','背景資料として掲載。年収への自動適用を廃止し、未入力は説明用の仮定500万円と表示します。将来の年収は一定と仮定します。'],
  ['pension','厚生労働省「厚生年金保険・国民年金事業の概況」（令和5年度を参照）','https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/0000106808_1.html','年金統計の参考資料。画面の固定年金額は個人の受給見込額ではなく、加入歴・受給開始時期・改定を反映しません。'],
- ['household','総務省統計局「家計調査年報 2022年 結果の概要」','https://www.stat.go.jp/data/kakei/2022np/pdf/summary.pdf','世帯別家計の参考資料。本ツールの貯蓄率・退職後支出は固定仮定で、原表の統計値そのものとしては扱いません。'],
+ ['household','総務省統計局「家計調査報告（家計収支編）2025年平均結果」','https://www.stat.go.jp/data/kakei/sokuhou/tsuki/pdf/fies_gaikyo2025.pdf','世帯別の可処分所得と消費支出の資料。最下部の家計統計に、試算の初期値に使った表と数値を掲載しています。'],
  ['medical','厚生労働省「令和4年度 国民医療費 結果の概要」','https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/22/dl/data.pdf','全国医療費の集計資料。この統計を個人の疾病別費用へ変換しません。根拠を確認できない旧版の疾病別・段階別費用は計算から廃止しました。']
  ];
  const additionalStudies=[
@@ -5201,7 +5218,7 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
  ['scoreBasis','6領域の参考スコア（0〜100）','独自の配点','年齢・入力値・体格・運動・喫煙等に点数を加えます。40点・70点は独自の表示区分です。','背景論文は点数全体を検証したものではありません。未入力でも習慣等から点数が出るため、未入力＝健康ではありません。',[]],
  ['activityBasis','運動条件による点数の変化','研究を参考にした独自換算','既存実装は週0・1・3時間を結ぶ曲線を0〜14点に換算。喫煙本数の補間も独自です。','研究の死亡HRを、6領域の発症確率や金額へ直接置き換えたものではありません。',['coleman2022','hackshaw2018']],
  ['lifeBasis','50歳からの3疾患のない余命の群間差','論文の観察値','Li 2020 表2。男性0項目群23.5年／4〜5項目群31.1年、群間差7.6年（95%CI 6.8〜8.4）。女性23.7年／34.4年、群間差10.6年（95%CI 10.0〜11.3）。','米国医療従事者の観察研究。個人の年齢・健診値・選択した習慣から群を判定せず、個人の延伸年数へ換算しません。',['li2020']],
- ['assetBasis','80歳時点の資産差額・推移グラフ','入力した家計の仮定','月ごとの手取り、住居費、生活費、普段の医療費と追加費用で資産を計算し、各年齢の到達時点の残高をグラフに表示します。','相続は入力した受取年齢に一度加算します。健診値に連動する費用と、病気・休業の入力条件はそれぞれ参考シナリオとして表示します。',[]],
+ ['assetBasis','80歳時点の資産差額・推移グラフ','入力した家計の仮定','月ごとの手取り、住居費、生活費、普段の医療費と追加費用で資産を計算し、各年齢の到達時点の残高をグラフに表示します。','相続は入力した受取年齢に一度加算します。健診値に連動する費用は参考シナリオとして表示します。',[]],
  ['exerciseYenBasis','30分の運動1回に換算した金額','入力費用による差額の割り算','変更後と現在条件の資産差額（万円）×10,000÷［（80−現在年齢）×52週×3回］。','変更後の運動費用を年額で差し引きます。1回の運動が生む利益や医療費削減の実測値ではありません。',[]]
 
  ];
@@ -5227,7 +5244,7 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
  detail('資産・費用の計算式を確認する',[
  '月末資産は、月初の資産に月の手取りと運用益を足し、住居費・生活費・普段の医療費・追加自己負担などを引いた額です。各年齢の到達時点を表示します。マイナスは資金不足額を示します。',
  '退職前の収入には、入力した手取りまたは家計調査の比率による概算を使用します。退職後は別に設定した手取り・生活費へ切り替えます。運用利回りの初期値は0%で、利回りを入力した場合は年利を月利に換算してプラスの月初残高に適用します。',
- '青線は追加費用と収入減が0の比較線、赤線は現在の入力費用・収入減、緑線は変更後の入力費用と運動費用・収入減です。病気・休業の入力条件は紫線で比較します。',
+ '青線は追加費用と収入減が0の比較線、赤線は現在の入力費用・収入減、緑線は変更後の入力費用と運動費用・収入減です。',
  '額面年収500万円・資産0万円・退職65歳は入力がない場合の例です。住居費、生活費、手取り比率、退職後の家計の初期値には総務省統計局の単身世帯の統計を使っています。実額が分かる項目は上書きできます。相続は税・費用差引後の受取額を設定します。',
  '追加費用・収入減の初期値0は未設定の計算用の値です。健康・費用ゼロという判定ではありません。本人負担額を入力し、通常の生活費や他の費用との重複を除いてください。費用の仮例20→10万円/年、運動費3万円/年は説明例で、実績や医学的効果に基づく額ではありません。',
  '差額の内訳：追加費用累計＋収入減累計＋運用益の差＝80歳時点の比較基準との差（丸め差を除く）。運用益の差は、資産差額から2つの累計を差し引いて求めます。'
@@ -5961,6 +5978,7 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
   const details = document.createElement('details');
   details.id = 'illnessScenario';
   details.className = 'illness-scenario mode-asset-only';
+  details.hidden = true;
   details.innerHTML = `
     <summary class="compact-input-button">病気・休業時の試算（任意）</summary>
     <div class="illness-fields">
@@ -6968,7 +6986,7 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
       <div class="household-monthly-total"><dt>月の収支</dt><dd id="householdFreeCash"></dd></div>
     </dl>
     <p class="household-ratios">この条件の通常支出は月<strong id="householdConsumption"></strong>、手取りの<strong id="householdConsumptionRatio"></strong>。住居費は手取りの<strong id="householdHousingRatio"></strong>。</p>
-    <details class="consumption-benchmark" id="householdConsumptionDetails">
+    <details class="consumption-benchmark" id="householdConsumptionDetails" open>
       <summary>家計調査の支出額・手取りに占める割合</summary>
       <table>
         <caption>総務省統計局「家計調査」2025年の月平均</caption>
@@ -6998,6 +7016,14 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
     return field;
   };
   get('modeFlow').before(panel);
+  const statistics = document.createElement('section');
+  statistics.id = 'householdStatistics';
+  statistics.className = 'household-statistics';
+  statistics.setAttribute('aria-labelledby', 'householdStatisticsTitle');
+  statistics.innerHTML = '<h3 id="householdStatisticsTitle">家計統計と初期値の出典</h3>';
+  statistics.append(get('householdConsumptionDetails'));
+  (get('evidenceCatalog') ?? panel.closest('.page') ?? document.body).append(statistics);
+
   get('householdIncomeHint').before(financeRow);
   financeRow.append(
     makeField('inheritanceAmount', '相続予定額（万円・税や費用を差引後）', {placeholder:'例 500'}),
@@ -7009,7 +7035,11 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
   for (const id of ['income','assets','inheritanceAmount','inheritanceAge']) get(id).setAttribute('aria-describedby', 'householdIncomeHint');
   get('basicIncomeHint').hidden = true;
   const actions = panel.querySelector('.household-budget-actions');
-  actions.append(financeButton);
+  const statisticsLink = document.createElement('a');
+  statisticsLink.href = '#householdStatistics';
+  statisticsLink.className = 'household-statistics-link';
+  statisticsLink.textContent = '家計統計と初期値の出典';
+  actions.append(financeButton, statisticsLink);
   const illness = get('illnessScenario');
   panel.after(illness);
   panel.append(finances);
@@ -7019,6 +7049,8 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
   finances.querySelector('summary').classList.add('household-finance-summary');
   const first = finances.querySelector('p');
   first.textContent = '年収と支出は同じ家計の範囲で入力します。統計の初期値は単身世帯の参照値です。実際の手取り・家賃・支出が分かれば入力してください。';
+  const expensesNote = get('medicalShare').nextElementSibling;
+  expensesNote.innerHTML = '追加費用には、通常の生活費とは別に支払う<strong>本人負担額</strong>を入力します。家計の初期値と出典はページ最下部で確認できます。税・物価・給付・借入利息は自動計算しません。';
 
   const workingFields = document.createElement('div');
   workingFields.className = 'household-cost-fields';
@@ -7056,6 +7088,7 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
   workingFields.after(budgets);
   const stats = document.createElement('details');
   stats.className = 'household-source';
+  stats.open = true;
   stats.innerHTML = `<summary>初期値の出典・金融資産の参考額</summary>
     <ul>
       <li>35〜59歳の単身勤労者世帯（2025年）。実収入${yen(worker.gross)}・可処分所得${yen(worker.takeHome)}の比率を、額面年収からの手取り概算に使用。生活費は${yen(worker.consumption)}から住居${yen(worker.housing)}・保健医療${yen(worker.medical)}を引いた額。<a href="${source.worker}" target="_blank" rel="noopener">総務省統計局・家計調査 第2表</a></li>
@@ -7063,8 +7096,8 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
       <li>65歳以上の単身無職世帯（2025年）。可処分所得${yen(retired.takeHome)}／月、住居・保健医療を引いた生活費${yen(retiredLivingYen)}／月。<a href="${source.retired}" target="_blank" rel="noopener">総務省統計局・家計調査 参考4 表2</a></li>
       <li><span id="householdReferenceAssets"></span>。対象は金融資産と金融負債です。<a href="${source.assets}" target="_blank" rel="noopener">厚生労働省・医療保険部会資料（2024年の総務省統計）</a></li>
     </ul>
-    <button type="button" class="compact-input-button" id="useReferenceAssets">参考の差引額を現在の金融資産に入れる</button>`;
-  budgets.after(stats);
+    <button type="button" class="compact-input-button mode-asset-only" id="useReferenceAssets">参考の差引額を現在の金融資産に入れる</button>`;
+  statistics.append(stats);
 
   const previousInputs = window.economicInputs;
   window.economicInputs = function () {
@@ -7158,13 +7191,16 @@ root.addEventListener('pageshow',e=>{if(e.persisted){setInputsDisabled(false);$(
     updateAll();
   });
   get('useReferenceAssets').addEventListener('click', () => {
-    get('assets').value = referenceAssets(Number(get('age').value));
-    get('assets').dispatchEvent(new Event('input', {bubbles:true}));
+    const toggle = get('step2Section').querySelector('.step-accordion-toggle');
+    if (toggle?.getAttribute('aria-expanded') === 'false') toggle.click();
+    const assets = get('assets');
+    assets.value = referenceAssets(Number(get('age').value));
+    assets.dispatchEvent(new Event('input', {bubbles:true}));
+    assets.scrollIntoView({block:'center'});
+    assets.focus({preventScroll:true});
   });
   get('resetFormBtn').addEventListener('click', () => {
     for(const id of ids)get(id).value = get(id).defaultValue;
-    stats.open = false;
-    get('householdConsumptionDetails').open = false;
   }, {capture:true});
   updateAll();
 })();
